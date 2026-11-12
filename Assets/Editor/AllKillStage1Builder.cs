@@ -6,20 +6,23 @@ using UnityEditor.SceneManagement;
 public static class AllKillStage1Builder
 {
     const string RootName = "Stage01_Prototype";
+    const string MaterialFolder = "Assets/Materials";
 
     [MenuItem("AllKill/Build Stage 1 Prototype")]
     public static void Build()
     {
         var old = GameObject.Find(RootName);
         if (old != null && !EditorUtility.DisplayDialog("Stage 1", "기존 Stage01_Prototype을 삭제하고 다시 만들까요?", "재생성", "취소")) return;
-        if (old != null) Object.DestroyImmediate(old);
-        var root = new GameObject(RootName).transform;
+        // Materials are shared assets; resolve them before touching the scene so a failure aborts cleanly.
         var ground = Mat("Ground", new Color(.24f,.27f,.29f));
         var wall = Mat("Walls", new Color(.43f,.46f,.48f));
         var cover = Mat("Cover", new Color(.33f,.39f,.42f));
         var container = Mat("Containers", new Color(.18f,.35f,.42f));
         var accent = Mat("Markers", new Color(.18f,.7f,.45f));
         var enemy = Mat("EnemyMarkers", new Color(.85f,.25f,.18f));
+        if (ground == null || wall == null || cover == null || container == null || accent == null || enemy == null) return;
+        if (old != null) Undo.DestroyObjectImmediate(old);
+        var root = new GameObject(RootName).transform;
         Cube("Floor",new Vector3(0,-.5f,0),new Vector3(70,1,100),ground,root);
         Cube("WestBoundary",new Vector3(-35,2,0),new Vector3(1,4,100),wall,root);
         Cube("EastBoundary",new Vector3(35,2,0),new Vector3(1,4,100),wall,root);
@@ -52,19 +55,45 @@ public static class AllKillStage1Builder
         Marker("EnemySpawn_C2",new Vector3(14,1,39),root,enemy);
         Cube("ExitZone_Visual",new Vector3(0,.08f,44),new Vector3(10,.16f,6),accent,root);
         Marker("StageExit",new Vector3(0,1,44),root);
-        var lightObj = new GameObject("StageDirectionalLight");
-        lightObj.transform.SetParent(root); lightObj.transform.rotation = Quaternion.Euler(50,-30,0);
-        var light = lightObj.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.2f;
+        // A second directional light becomes a URP additional light (extra cost, overexposure); reuse the scene's.
+        if (!SceneHasDirectionalLight(root.gameObject))
+        {
+            var lightObj = new GameObject("StageDirectionalLight");
+            lightObj.transform.SetParent(root); lightObj.transform.rotation = Quaternion.Euler(50,-30,0);
+            var light = lightObj.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.2f;
+        }
+        Undo.RegisterCreatedObjectUndo(root.gameObject, "Build Stage 1 Prototype");
         Selection.activeGameObject = root.gameObject;
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         Debug.Log("AllKill Stage 1 prototype generated. Save the scene (Ctrl+S). Spawn markers are placeholders, not gameplay logic.");
     }
 
+    static bool SceneHasDirectionalLight(GameObject exclude)
+    {
+        foreach (var go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            if (go == exclude) continue;
+            foreach (var l in go.GetComponentsInChildren<Light>(true))
+                if (l.type == LightType.Directional) return true;
+        }
+        return false;
+    }
+
+    // Loads Assets/Materials/Stage01_<name>.mat or creates it once (URP Lit only; no Standard fallback).
     static Material Mat(string name, Color color)
     {
-        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
+        var path = $"{MaterialFolder}/Stage01_{name}.mat";
+        var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (existing != null) return existing;
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null)
+        {
+            Debug.LogError("AllKill Stage 1: 'Universal Render Pipeline/Lit' shader not found. Build aborted.");
+            return null;
+        }
+        if (!AssetDatabase.IsValidFolder(MaterialFolder)) AssetDatabase.CreateFolder("Assets", "Materials");
         var m = new Material(shader) { name = "Stage01_" + name, color = color };
+        AssetDatabase.CreateAsset(m, path);
         return m;
     }
 
@@ -73,6 +102,9 @@ public static class AllKillStage1Builder
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name=name; go.transform.SetParent(parent); go.transform.position=pos; go.transform.localScale=size;
         go.GetComponent<Renderer>().sharedMaterial=material;
+        // Level geometry never moves: allow static batching, baked GI and occlusion culling.
+        GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI |
+            StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic);
         return go;
     }
 

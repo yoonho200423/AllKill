@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b6bd23249c98c342b4a6fb5a7a55f89, type: 3}
+  m_Name: PrototypeRifle
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponStats
+  damage: 10
+  fireRate: 5
+  range: 100
+  magazineSize: 30
+  reloadTime: 2
+  automatic: 1
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  aimPlaneHeight: 1.2
+  muzzleClearanceRadius: 0.025
+  muzzleFlashTime: 0.04
+  impactLifetime: 0.15
+  impactSize: 0.08
