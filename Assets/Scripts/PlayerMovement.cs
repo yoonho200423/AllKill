@@ -9,7 +9,8 @@ public sealed class PlayerMovement : MonoBehaviour
     public Transform movementCamera;
     public AllKillCameraRig cameraRig;
     [SerializeField] private bool isAiming;
-    public bool IsAiming => isAiming || weaponAiming;
+    public bool IsAiming => isAiming;
+    public bool IsSprinting { get; private set; }
     public InputActionAsset RuntimeInputs => ownedInputs;
     public float HorizontalSpeed => speed;
     public float VerticalSpeed => verticalSpeed;
@@ -18,11 +19,11 @@ public sealed class PlayerMovement : MonoBehaviour
     private InputAction move, sprint;
     private float speed, verticalSpeed, targetSpeed, speedRate;
     private Vector3 lastDirection;
-    private bool weaponAiming, weaponFacing;
+    private bool weaponFiring, weaponFacing;
 
-    public void SetWeaponIntent(bool aiming, bool faceTarget)
+    public void SetWeaponIntent(bool firing, bool faceTarget)
     {
-        weaponAiming = aiming;
+        weaponFiring = firing;
         weaponFacing = faceTarget;
     }
 
@@ -96,7 +97,10 @@ public sealed class PlayerMovement : MonoBehaviour
         var forward = cameraRig != null ? cameraRig.PlanarForward : HorizontalForward(movementCamera);
         var direction = forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
         var moving = input.sqrMagnitude > 0.0001f;
-        var desired = moving ? (IsAiming ? stats.aimMoveSpeed : sprint.IsPressed() ? stats.runSpeed : stats.walkSpeed) * input.magnitude : 0;
+        // Firing is not an aim state. It keeps walk speed and independently blocks
+        // sprint so the run-while-firing policy can be changed without touching aim.
+        IsSprinting = moving && !IsAiming && !weaponFiring && sprint.IsPressed();
+        var desired = moving ? (IsAiming ? stats.aimMoveSpeed : IsSprinting ? stats.runSpeed : stats.walkSpeed) * input.magnitude : 0;
         UpdateSpeed(Mathf.Max(0, desired), dt);
         if (moving) lastDirection = direction.normalized;
 

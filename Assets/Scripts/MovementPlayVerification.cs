@@ -59,7 +59,10 @@ public sealed class MovementPlayVerification : MonoBehaviour
         Check("Idle Shift and no jump", player.HorizontalSpeed==0 && Mathf.Abs(player.transform.position.y-before.y)<.02f, $"speed={player.HorizontalSpeed}, dy={player.transform.position.y-before.y:F4}");
         Keys(Key.D); var rotation=player.transform.rotation; yield return null;
         var angle=Quaternion.Angle(rotation,player.transform.rotation);
-        Check("Rotation limit", Mathf.Abs(angle-720*Time.deltaTime)<.1f, $"{angle:F2}deg, dt={Time.deltaTime:F4}s");
+        // With PlayerWeapon present, cursor facing owns rotation even while moving;
+        // this check is a cap, while IntegratedAimPlayVerification measures the
+        // active weapon-facing rate reaching the configured 720 deg/s.
+        Check("Rotation speed cap", angle<=720*Time.deltaTime+.1f, $"{angle:F2}deg, cap={720*Time.deltaTime:F2}deg, dt={Time.deltaTime:F4}s");
         Keys(); yield return Wait(.2f);
         var rig=player.cameraRig;
         InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Right)); yield return null; yield return null;

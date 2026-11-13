@@ -10,7 +10,14 @@ public sealed class PlayerWeapon : MonoBehaviour
     public Transform muzzle;
     [Tooltip("Optional weapon socket; rotates the barrel toward the same target used by hitscan.")]
     public Transform aimPivot;
-    public bool debugLogging = true;
+    [Header("Top View Vertical Aim")]
+    [Range(0, 89)] public float topAimUpLimit = 45f;
+    [Range(-89, 0)] public float topAimDownLimit = -30f;
+    [Min(0), Tooltip("Shots are released only when the body is this close to the planar aim direction.")]
+    public float firingAlignmentTolerance = 10f;
+    [Min(0), Tooltip("Maximum time a semi-automatic press may wait for body alignment.")]
+    public float semiAutomaticInputBuffer = 0.2f;
+    public bool debugLogging = false;
     public bool showHud = true;
     public UnityEvent firingStarted = new UnityEvent();
     public UnityEvent firingStopped = new UnityEvent();
@@ -30,14 +37,22 @@ public sealed class PlayerWeapon : MonoBehaviour
     public int TotalShots { get; private set; }
     public ShotRecord LastShot { get; private set; }
     public Vector3 AimPoint { get; private set; }
+    public float CurrentTopAimPitch { get; private set; }
     private PlayerMovement movement;
     private AllKillCameraRig rig;
     private InputActionAsset boundInputs;
     private InputAction attack, reload, point;
-    private bool held, pressed, wasHeld, initialized;
+    private bool held, pressed, wasHeld, initialized, semiShotPending;
+    private double semiShotExpiry;
     private double nextShotTime, reloadEnd;
     private Light flash;
     private float flashEnd;
+    private readonly RaycastHit[] castHits = new RaycastHit[32];
+    private readonly Collider[] muzzleOverlaps = new Collider[16];
+    private readonly GameObject[] impactPool = new GameObject[16];
+    private readonly float[] impactExpiry = new float[16];
+    private int nextImpact;
+    private Vector3 lastPlanarAim = Vector3.forward;
 
     private void Awake() => movement = GetComponent<PlayerMovement>();
     private void OnEnable() => boundInputs = null;
@@ -82,6 +97,12 @@ public sealed class PlayerWeapon : MonoBehaviour
         if (reload.WasPressedThisFrame()) BeginReload();
         held = attack.IsPressed();
         pressed = attack.WasPressedThisFrame();
+        if (pressed && !stats.automatic)
+        {
+            semiShotPending = true;
+            semiShotExpiry = now + Mathf.Max(0, semiAutomaticInputBuffer);
+        }
+        if (semiShotPending && now > semiShotExpiry) semiShotPending = false;
         if (held && !wasHeld) nextShotTime = Math.Max(nextShotTime, now);
         wasHeld = held;
         var firing = held && Ammo > 0 && !IsReloading;
@@ -92,12 +113,18 @@ public sealed class PlayerWeapon : MonoBehaviour
     {
         if (!EnsureReady() || !rig.GameplayInputAllowed) return;
         var aim = ResolveAimPoint();
-        movement.RotateForWeapon(rig.IsShoulderView ? rig.PlanarForward : aim-transform.position);
+        // Rotate and gate against the same resolved target. In shoulder view this
+        // includes camera/muzzle parallax, which matters for nearby obstacles.
+        movement.RotateForWeapon(aim-transform.position);
         if (aimPivot != null && aimPivot != transform && muzzle.IsChildOf(aimPivot))
         {
             var barrelDirection = aim-aimPivot.position;
             if (barrelDirection.sqrMagnitude > .0001f)
-                aimPivot.rotation = Quaternion.LookRotation(barrelDirection, Vector3.up);
+            {
+                var desired = Quaternion.LookRotation(barrelDirection, Vector3.up);
+                aimPivot.rotation = Quaternion.RotateTowards(aimPivot.rotation, desired,
+                    Mathf.Max(0, movement.stats.rotationSpeed) * Time.deltaTime);
+            }
         }
         if (rig.ViewChangedThisFrame)
         {
@@ -105,14 +132,23 @@ public sealed class PlayerWeapon : MonoBehaviour
             return; // Never fire with a cursor sample taken before cursor capture changed.
         }
         if (IsReloading || Ammo <= 0 || !held || stats.fireRate <= 0) return;
-        if (!stats.automatic && !pressed) return;
+        if (!stats.automatic && !semiShotPending) return;
         var now = Time.timeAsDouble;
+        var planarAim = Vector3.ProjectOnPlane(aim - transform.position, Vector3.up);
+        if (planarAim.sqrMagnitude < .0001f || !IsFinite(planarAim)) planarAim = lastPlanarAim;
+        if (Vector3.Angle(transform.forward, planarAim) > firingAlignmentTolerance)
+        {
+            // Do not accumulate an automatic-fire burst while alignment is blocked.
+            nextShotTime = Math.Max(nextShotTime, now);
+            return;
+        }
         var interval = 1.0 / stats.fireRate;
         // Keep a scheduled clock, carrying fractional-frame time forward. Catch up only
         // while the trigger stayed held, bounded by available magazine ammunition.
         while (Ammo > 0 && now + 0.0000001 >= nextShotTime)
         {
             Fire(nextShotTime);
+            semiShotPending = false;
             nextShotTime += interval;
             if (!stats.automatic) break;
         }
@@ -134,22 +170,69 @@ public sealed class PlayerWeapon : MonoBehaviour
         var ray = rig.GetFireRay(screen);
         // Include camera-to-player distance so the selectable world distance covers the weapon range.
         var distance = Mathf.Max(0, stats.range) + Vector3.Distance(cam.transform.position, muzzle.position);
-        if (Cast(ray.origin, ray.direction, distance, out var hit, true)) AimPoint = hit.point;
+        var hasHit = Cast(ray.origin, ray.direction, distance, out var hit, true);
+        if (rig.IsShoulderView)
+            AimPoint = hasHit ? hit.point : ray.GetPoint(distance);
         else
         {
             var plane = new Plane(Vector3.up, transform.position + Vector3.up * stats.aimPlaneHeight);
-            if (!rig.IsShoulderView && plane.Raycast(ray, out var enter) && enter <= distance) AimPoint = ray.GetPoint(enter);
-            else AimPoint = ray.GetPoint(distance);
+            Vector3 cursorPoint;
+            if (hasHit && hit.collider.GetComponentInParent<IDamageable>() != null)
+            {
+                var targetDirection = ClampTopPitch(hit.point - muzzle.position, out var targetPitch);
+                CurrentTopAimPitch = targetPitch;
+                var targetDistance = Vector3.Distance(muzzle.position, hit.point);
+                return AimPoint = muzzle.position + targetDirection * Mathf.Max(.01f, targetDistance);
+            }
+            if (plane.Raycast(ray, out var enter) && enter >= 0 && enter <= distance) cursorPoint = ray.GetPoint(enter);
+            else cursorPoint = hasHit ? hit.point : ray.GetPoint(distance);
+            var planar = Vector3.ProjectOnPlane(cursorPoint - transform.position, Vector3.up);
+            if (planar.sqrMagnitude < .0001f || !IsFinite(planar)) planar = lastPlanarAim;
+            if (planar.sqrMagnitude < .0001f || !IsFinite(planar)) planar = rig.PlanarForward;
+            lastPlanarAim = planar.normalized;
+            // Ground selects heading, never a vertical world target. Screen Y supplies
+            // an explicit pitch, so a nearby floor sample cannot recreate the old
+            // near-vertical floor shot.
+            CurrentTopAimPitch = TopPitchFromScreen(screen, cam);
+            var radians = CurrentTopAimPitch * Mathf.Deg2Rad;
+            var direction = lastPlanarAim * Mathf.Cos(radians) + Vector3.up * Mathf.Sin(radians);
+            AimPoint = muzzle.position + direction.normalized * Mathf.Max(0.01f, stats.range);
         }
+        if (!IsFinite(AimPoint)) AimPoint = muzzle.position + rig.PlanarForward * Mathf.Max(0.01f, stats.range);
         return AimPoint;
     }
+    public float TopPitchFromScreen(Vector2 screen, Camera cam)
+    {
+        if (cam == null) return 0;
+        var rect = cam.pixelRect;
+        var halfHeight = Mathf.Max(1f, rect.height * .5f);
+        var normalized = Mathf.Clamp((screen.y - rect.center.y) / halfHeight, -1f, 1f);
+        return normalized >= 0
+            ? normalized * Mathf.Max(0, topAimUpLimit)
+            : -normalized * Mathf.Min(0, topAimDownLimit);
+    }
+    private Vector3 ClampTopPitch(Vector3 direction, out float pitch)
+    {
+        if (!IsFinite(direction) || direction.sqrMagnitude < .0001f) direction = lastPlanarAim;
+        var planar = Vector3.ProjectOnPlane(direction, Vector3.up);
+        if (planar.sqrMagnitude < .0001f) planar = lastPlanarAim.sqrMagnitude > .0001f ? lastPlanarAim : rig.PlanarForward;
+        var rawPitch = Mathf.Atan2(direction.y, planar.magnitude) * Mathf.Rad2Deg;
+        pitch = Mathf.Clamp(rawPitch, Mathf.Min(topAimDownLimit, topAimUpLimit), Mathf.Max(topAimDownLimit, topAimUpLimit));
+        var radians = pitch * Mathf.Deg2Rad;
+        return (planar.normalized * Mathf.Cos(radians) + Vector3.up * Mathf.Sin(radians)).normalized;
+    }
+    private static bool IsFinite(Vector3 value) => float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
     private bool OwnCollider(Collider collider) => collider.transform.IsChildOf(transform);
     private bool Cast(Vector3 origin, Vector3 direction, float distance, out RaycastHit nearest, bool aimSelection = false)
     {
         nearest = default;
         var best = float.PositiveInfinity;
-        foreach (var hit in Physics.RaycastAll(origin, direction, distance, aimSelection ? stats.aimMask : stats.hitMask, QueryTriggerInteraction.Ignore))
+        if (!IsFinite(direction) || direction.sqrMagnitude < .0001f) return false;
+        var count = Physics.RaycastNonAlloc(origin, direction, castHits, distance,
+            aimSelection ? stats.aimMask : stats.hitMask, QueryTriggerInteraction.Ignore);
+        for (var i = 0; i < count; i++)
         {
+            var hit = castHits[i];
             if (OwnCollider(hit.collider) || hit.distance >= best) continue;
             nearest = hit; best = hit.distance;
         }
@@ -159,13 +242,16 @@ public sealed class PlayerWeapon : MonoBehaviour
     {
         var aim = ResolveAimPoint();
         var origin = muzzle.position;
-        var direction = (aim - origin).normalized;
-        if (direction.sqrMagnitude < .0001f) direction = rig.PlanarForward;
+        var direction = aim - origin;
+        if (!IsFinite(direction) || direction.sqrMagnitude < .0001f) direction = rig.PlanarForward;
+        direction = ApplySpread(direction.normalized, CurrentSpread());
         var end = origin + direction * stats.range;
         Collider collider = null;
         // If the barrel is inside geometry, do not allow a ray to start past it.
-        foreach (var overlap in Physics.OverlapSphere(origin, stats.muzzleClearanceRadius, stats.hitMask, QueryTriggerInteraction.Ignore))
+        var overlapCount = Physics.OverlapSphereNonAlloc(origin, stats.muzzleClearanceRadius, muzzleOverlaps, stats.hitMask, QueryTriggerInteraction.Ignore);
+        for (var i = 0; i < overlapCount; i++)
         {
+            var overlap = muzzleOverlaps[i];
             if (OwnCollider(overlap)) continue;
             collider = overlap; end = overlap.ClosestPoint(origin); break;
         }
@@ -192,6 +278,26 @@ public sealed class PlayerWeapon : MonoBehaviour
         ShotFired?.Invoke(LastShot);
         if (Ammo == 0) { ammoDepleted.Invoke(); SetFiring(false); }
     }
+    public float CurrentSpread()
+    {
+        if (movement.IsAiming) return stats.aimingSpread;
+        if (movement.HorizontalSpeed < 0.05f) return stats.stationarySpread;
+        return movement.IsSprinting ? stats.runningSpread : stats.walkingSpread;
+    }
+    public static Vector3 ApplySpread(Vector3 forward, float halfAngleDegrees)
+    {
+        if (!IsFinite(forward) || forward.sqrMagnitude < .0001f) forward = Vector3.forward;
+        forward.Normalize();
+        var maxRadians = Mathf.Clamp(halfAngleDegrees, 0, 179f) * Mathf.Deg2Rad;
+        if (maxRadians <= 0) return forward;
+        // Uniform over the cone's solid angle: cos(theta) is uniform.
+        var cosTheta = Mathf.Lerp(1f, Mathf.Cos(maxRadians), UnityEngine.Random.value);
+        var sinTheta = Mathf.Sqrt(Mathf.Max(0, 1f - cosTheta * cosTheta));
+        var phi = UnityEngine.Random.value * Mathf.PI * 2f;
+        var tangent = Vector3.Cross(Mathf.Abs(forward.y) < .999f ? Vector3.up : Vector3.right, forward).normalized;
+        var bitangent = Vector3.Cross(forward, tangent);
+        return (forward * cosTheta + tangent * (Mathf.Cos(phi) * sinTheta) + bitangent * (Mathf.Sin(phi) * sinTheta)).normalized;
+    }
     private void ShowMuzzleFlash()
     {
         if (stats.muzzleFlashTime <= 0) return;
@@ -205,12 +311,20 @@ public sealed class PlayerWeapon : MonoBehaviour
     private void ShowImpact(Vector3 position)
     {
         if (stats.impactLifetime <= 0 || stats.impactSize <= 0) return;
-        var marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        marker.name = "HitEffect (runtime)";
-        var collision = marker.GetComponent<Collider>(); collision.enabled = false; Destroy(collision);
+        var slot = nextImpact++ % impactPool.Length;
+        var marker = impactPool[slot];
+        if (marker == null)
+        {
+            marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            marker.name = "HitEffect (pooled)";
+            marker.transform.SetParent(transform, true);
+            var collision = marker.GetComponent<Collider>(); collision.enabled = false; Destroy(collision);
+            impactPool[slot] = marker;
+        }
         marker.transform.position = position;
         marker.transform.localScale = Vector3.one * stats.impactSize;
-        Destroy(marker, stats.impactLifetime);
+        marker.SetActive(true);
+        impactExpiry[slot] = Time.time + stats.impactLifetime;
     }
     private void SetFiring(bool value)
     {
@@ -222,8 +336,13 @@ public sealed class PlayerWeapon : MonoBehaviour
     private void OnDisable()
     {
         ClearIntent(); wasHeld = held = pressed = false; IsReloading = false;
-        nextShotTime = Time.timeAsDouble;
+        nextShotTime = Time.timeAsDouble; semiShotPending = false;
         if (flash != null) flash.enabled = false;
+    }
+    private void FixedUpdate()
+    {
+        for (var i = 0; i < impactPool.Length; i++)
+            if (impactPool[i] != null && impactPool[i].activeSelf && Time.time >= impactExpiry[i]) impactPool[i].SetActive(false);
     }
     private void OnGUI()
     {

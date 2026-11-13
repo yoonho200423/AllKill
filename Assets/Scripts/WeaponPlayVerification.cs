@@ -41,6 +41,7 @@ public sealed class WeaponPlayVerification : MonoBehaviour
         var go=GameObject.CreatePrimitive(PrimitiveType.Cube); go.name=name;
         go.transform.position=position; go.transform.localScale=size;
         if(health) { var hp=go.AddComponent<TargetHealth>(); hp.debugLogging=false; }
+        Physics.SyncTransforms();
         temporary.Add(go); return go;
     }
     private void OnShot(PlayerWeapon.ShotRecord shot) => shotTimes.Add(shot.scheduledTime);
@@ -51,7 +52,7 @@ public sealed class WeaponPlayVerification : MonoBehaviour
     private void FiringEnd() => firingEnds++;
     private IEnumerator Start()
     {
-        weapon=FindFirstObjectByType<PlayerWeapon>(); player=weapon.GetComponent<PlayerMovement>();
+        weapon=FindAnyObjectByType<PlayerWeapon>(); player=weapon.GetComponent<PlayerMovement>();
         rig=player.cameraRig; cam=rig.GetComponent<Camera>();
         original=weapon.stats; working=Instantiate(original); weapon.stats=working;
         previousLogging=weapon.debugLogging; weapon.debugLogging=false;
@@ -68,6 +69,17 @@ public sealed class WeaponPlayVerification : MonoBehaviour
         var target=Cube("VerificationTarget",new Vector3(204,1,208),new Vector3(2,2,2),true);
         var hp=target.GetComponent<TargetHealth>();
         pointer=cam.WorldToScreenPoint(target.transform.position); Mouse(); yield return Wait(.05f);
+        var before=weapon.TotalShots;
+        Keys(Key.Enter); yield return Wait(.08f); Keys(); yield return Wait(.03f);
+        Check("Enter is not bound to Attack",weapon.TotalShots==before);
+        var coneOk=true; var maxAngle=0f;
+        for(var i=0;i<2000;i++)
+        {
+            var sample=PlayerWeapon.ApplySpread(Vector3.forward,working.walkingSpread);
+            var angle=Vector3.Angle(Vector3.forward,sample); maxAngle=Mathf.Max(maxAngle,angle);
+            coneOk &= float.IsFinite(sample.x) && Mathf.Abs(sample.magnitude-1)<.0001f && angle<=working.walkingSpread+.001f;
+        }
+        Check("Spread samples stay in solid-angle cone",coneOk,$"max={maxAngle:F3} / {working.walkingSpread:F3}");
         var first=weapon.TotalShots;
         Mouse(true); yield return Wait(.45f); Mouse(); yield return Wait(.05f);
         var shots=weapon.TotalShots-first;
@@ -79,7 +91,7 @@ public sealed class WeaponPlayVerification : MonoBehaviour
         Check("Own collider excluded",weapon.LastShot.collider!=cc);
         Keys(Key.R); yield return Wait(.05f); Keys();
         Check("R reload start",weapon.IsReloading && reloadStarts==1);
-        var before=weapon.TotalShots; Mouse(true); yield return Wait(.15f);
+        before=weapon.TotalShots; Mouse(true); yield return Wait(.15f);
         Check("No shooting while reloading",weapon.TotalShots==before);
         Mouse(); yield return Wait(1.9f);
         Check("2 second reload completion",!weapon.IsReloading && weapon.Ammo==30 && reloadEnds==1,$"ammo={weapon.Ammo}");
@@ -88,7 +100,8 @@ public sealed class WeaponPlayVerification : MonoBehaviour
         Check("Cover stops first-hit damage",weapon.LastShot.collider==wall.GetComponent<Collider>() && hp.CurrentHealth==healthBefore,weapon.LastShot.collider!=null?weapon.LastShot.collider.name:"miss");
         wall.SetActive(false);
         var embedded=Cube("VerificationBarrelCover",weapon.muzzle.position,Vector3.one*.15f);
-        yield return Wait(.2f); Mouse(true); yield return Wait(.05f); Mouse(); yield return Wait(.05f);
+        yield return Wait(.2f); embedded.transform.position=weapon.muzzle.position; Physics.SyncTransforms();
+        Mouse(true); yield return Wait(.05f); Mouse(); yield return Wait(.05f);
         Check("Embedded muzzle cannot penetrate",weapon.LastShot.collider==embedded.GetComponent<Collider>() && hp.CurrentHealth==healthBefore);
         embedded.SetActive(false);
         var oldMask=working.hitMask; working.hitMask=0;
@@ -148,6 +161,19 @@ public sealed class WeaponPlayVerification : MonoBehaviour
         before=weapon.TotalShots; Time.timeScale=0; Mouse(true); yield return Wait(.15f);
         Check("Pause blocks firing",weapon.TotalShots==before && rig.CursorReleased);
         Time.timeScale=1; Mouse(); yield return Wait(.05f);
+        if(rig.CursorReleased) { Mouse(true); yield return Wait(.05f); Mouse(); yield return Wait(.05f); }
+        var sceneTargets=FindObjectsByType<TargetHealth>(FindObjectsInactive.Exclude);
+        var preserved=0;
+        foreach(var sceneTarget in sceneTargets)
+            if(sceneTarget.name=="TestTarget" && sceneTarget.transform.parent!=null && sceneTarget.transform.parent.name=="Stage01_TestTargets" && Mathf.Approximately(sceneTarget.CurrentHealth,100)) preserved++;
+        Check("Three preserved TestTargets healthy",preserved==3,$"count={preserved}");
+        pointer=cam.WorldToScreenPoint(target.transform.position); Mouse();
+        player.transform.rotation=Quaternion.LookRotation(-Vector3.ProjectOnPlane(target.transform.position-player.transform.position,Vector3.up),Vector3.up);
+        before=weapon.TotalShots; Mouse(true); yield return Wait(.08f);
+        Check("Rotation gate blocks early shot",weapon.TotalShots==before,$"angle={Vector3.Angle(player.transform.forward,Vector3.ProjectOnPlane(target.transform.position-player.transform.position,Vector3.up)):F1}");
+        yield return Wait(.3f);
+        Check("Held trigger fires after alignment",weapon.TotalShots>before,$"shots={weapon.TotalShots-before}");
+        Mouse(); yield return Wait(.05f);
         Check("Animation lifecycle events",firingStarts>0 && firingStarts==firingEnds && reloadStarts==reloadEnds && emptyEvents==1,$"fire={firingStarts}/{firingEnds}, reload={reloadStarts}/{reloadEnds}");
         Check("PlayerStats preserved",player.stats.walkSpeed==4 && player.stats.runSpeed==6.5f && player.stats.aimMoveSpeed==2.5f && player.stats.accelerationTime==.1f && player.stats.decelerationTime==.1f && player.stats.rotationSpeed==720 && player.stats.gravity==-20 && !player.stats.canJump);
         System.IO.File.WriteAllLines("Logs/WeaponVerification.txt",results);

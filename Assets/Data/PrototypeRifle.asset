@@ -18,6 +18,10 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 2
   automatic: 1
+  stationarySpread: 0
+  walkingSpread: 0
+  runningSpread: 0
+  aimingSpread: 0
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291

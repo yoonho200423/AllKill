@@ -6,6 +6,7 @@ using UnityEditor.SceneManagement;
 public static class AllKillStage1Builder
 {
     const string RootName = "Stage01_Prototype";
+    const string TestRootName = "Stage01_TestTargets";
     const string MaterialFolder = "Assets/Materials";
 
     [MenuItem("AllKill/Build Stage 1 Prototype")]
@@ -21,7 +22,11 @@ public static class AllKillStage1Builder
         var accent = Mat("Markers", new Color(.18f,.7f,.45f));
         var enemy = Mat("EnemyMarkers", new Color(.85f,.25f,.18f));
         if (ground == null || wall == null || cover == null || container == null || accent == null || enemy == null) return;
-        if (old != null) Undo.DestroyObjectImmediate(old);
+        if (old != null)
+        {
+            PreserveTestTargets(old.transform);
+            Undo.DestroyObjectImmediate(old);
+        }
         var root = new GameObject(RootName).transform;
         Cube("Floor",new Vector3(0,-.5f,0),new Vector3(70,1,100),ground,root);
         Cube("WestBoundary",new Vector3(-35,2,0),new Vector3(1,4,100),wall,root);
@@ -66,6 +71,17 @@ public static class AllKillStage1Builder
         Selection.activeGameObject = root.gameObject;
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         Debug.Log("AllKill Stage 1 prototype generated. Save the scene (Ctrl+S). Spawn markers are placeholders, not gameplay logic.");
+    }
+
+    static void PreserveTestTargets(Transform stageRoot)
+    {
+        var testRootObject = GameObject.Find(TestRootName);
+        var testRoot = testRootObject != null ? testRootObject.transform : new GameObject(TestRootName).transform;
+        foreach (var health in stageRoot.GetComponentsInChildren<TargetHealth>(true))
+        {
+            if (health.gameObject.name != "TestTarget") continue;
+            Undo.SetTransformParent(health.transform, testRoot, "Preserve Stage Test Target");
+        }
     }
 
     static bool SceneHasDirectionalLight(GameObject exclude)

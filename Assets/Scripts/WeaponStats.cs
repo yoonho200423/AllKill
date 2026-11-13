@@ -9,6 +9,11 @@ public sealed class WeaponStats : ScriptableObject
     [Min(1)] public int magazineSize = 30;
     [Min(0)] public float reloadTime = 2;
     public bool automatic = true;
+    [Header("Accuracy (half-angle degrees)")]
+    [Min(0)] public float stationarySpread = 0f;
+    [Min(0)] public float walkingSpread = 0f;
+    [Min(0)] public float runningSpread = 0f;
+    [Min(0)] public float aimingSpread = 0f;
     public LayerMask hitMask = Physics.DefaultRaycastLayers;
     [Tooltip("Camera aim selection. Exclude decorative layers here; keep walls in hitMask so they always stop bullets.")]
     public LayerMask aimMask = Physics.DefaultRaycastLayers;

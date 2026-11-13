@@ -87,7 +87,9 @@ public sealed class AllKillCameraRig : MonoBehaviour
     private void ApplyCursor()
     {
         Cursor.lockState = shoulderView && !cursorReleased ? CursorLockMode.Locked : CursorLockMode.None;
-        Cursor.visible = !shoulderView || cursorReleased;
+        // Gameplay uses its own reticle in both views. Show the OS cursor only
+        // while input is explicitly released (Escape/focus loss).
+        Cursor.visible = cursorReleased;
     }
     private void OnApplicationFocus(bool focused) { if (!focused) cursorReleased = true; }
     private void OnDisable()
