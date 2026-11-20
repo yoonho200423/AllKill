@@ -35,19 +35,25 @@ public static class AIStabilityStageVerification
             var enemies = UnityEngine.Object.FindObjectsByType<EnemyAI>();
             var settings = enemies.Select(e => EditorJsonUtility.ToJson(e)).ToArray();
             var positions = enemies.Select(e => e.transform.position).ToArray();
+            var progression = UnityEngine.Object.FindAnyObjectByType<StageManager>();
+            var goal = progression != null ? progression.goal : null;
             for (int pass = 1; pass <= 2; pass++)
             {
                 AllKillStage1Builder.Build(false);
                 var stage = GameObject.Find("Stage01_Prototype");
                 var count = stage.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("EnemySpawn_"));
                 var current = UnityEngine.Object.FindObjectsByType<EnemyAI>();
-                var preserved = current.Length == 3 && enemies.All(e => e != null && current.Contains(e));
+                var preserved = current.Length == 7 && enemies.All(e => e != null && current.Contains(e));
                 preserved &= enemies.Select((e,i) => EditorJsonUtility.ToJson(e) == settings[i] && e.transform.position == positions[i] && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(e.gameObject) == AllKillEnemySetup.PrefabPath).All(x => x);
                 var surface = stage.GetComponent<NavMeshSurface>();
                 var navigation = surface != null && surface.navMeshData != null && NavMesh.CalculateTriangulation().indices.Length > 0;
                 navigation &= enemies.All(e => NavMesh.SamplePosition(e.transform.position,out _,2,NavMesh.AllAreas));
                 var targets = UnityEngine.Object.FindObjectsByType<TargetHealth>().Length;
-                results.Add($"{(preserved && count == 7 && navigation && targets == 0 ? "PASS" : "FAIL")} Builder {pass}: enemies={current.Length}, markers={count}, settings/prefabs preserved={preserved}, NavMesh={navigation}, TestTargets={targets}");
+                var goalPreserved = progression != null && goal != null && progression.goal == goal &&
+                    progression.enemies.Length == 7 && progression.enemies.Distinct().Count() == 7 &&
+                    UnityEngine.Object.FindObjectsByType<StageGoalTrigger>().Length == 1 &&
+                    goal.GetComponent<BoxCollider>().isTrigger && goal.transform.position == new Vector3(0,1,44);
+                results.Add($"{(preserved && count == 7 && navigation && targets == 0 && goalPreserved ? "PASS" : "FAIL")} Builder {pass}: enemies={current.Length}, markers={count}, settings/prefabs preserved={preserved}, NavMesh={navigation}, TestTargets={targets}, goal/roster preserved={goalPreserved}");
             }
             // Keep the rebuilt fixture available for a separate actual Play Mode check.
             var fixtureSurface = GameObject.Find("Stage01_Prototype").GetComponent<NavMeshSurface>();

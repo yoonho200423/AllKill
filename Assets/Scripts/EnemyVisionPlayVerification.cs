@@ -38,7 +38,7 @@ public sealed class EnemyVisionPlayVerification : MonoBehaviour
     private IEnumerator Start()
     {
         Check("Production TestTargets removed",FindObjectsByType<TargetHealth>().Length==0);
-        Check("Player and three real enemies retained",FindObjectsByType<PlayerMovement>().Length==1 && FindObjectsByType<EnemyAI>().Length==3);
+        Check("Player and seven real enemies retained",FindObjectsByType<PlayerMovement>().Length==1 && FindObjectsByType<EnemyAI>().Length==7);
         player=FindAnyObjectByType<PlayerMovement>();
         authoredEnemies=GameObject.Find("Stage01_Enemies"); authoredEnemies.SetActive(false);
         var prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BasicRangedEnemy.prefab");

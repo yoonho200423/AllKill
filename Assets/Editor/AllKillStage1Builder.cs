@@ -15,6 +15,7 @@ public static class AllKillStage1Builder
     // Explicit automation entry; the menu retains its replacement confirmation.
     public static void Build(bool askBeforeReplacing)
     {
+        if (Application.isPlaying) throw new System.InvalidOperationException("Exit Play Mode before building.");
         var old = GameObject.Find(RootName);
         if (old != null && askBeforeReplacing && !EditorUtility.DisplayDialog("Stage 1", "기존 Stage01_Prototype을 삭제하고 다시 만들까요?", "재생성", "취소")) return;
         // Materials are shared assets; resolve them before touching the scene so a failure aborts cleanly.
@@ -63,7 +64,8 @@ public static class AllKillStage1Builder
         Marker("EnemySpawn_C1",new Vector3(-14,1,39),root,enemy);
         Marker("EnemySpawn_C2",new Vector3(14,1,39),root,enemy);
         Cube("ExitZone_Visual",new Vector3(0,.08f,44),new Vector3(10,.16f,6),accent,root);
-        Marker("StageExit",new Vector3(0,1,44),root);
+        if (Object.FindAnyObjectByType<StageGoalTrigger>() == null)
+            Marker("StageExit",new Vector3(0,1,44),root);
         // A second directional light becomes a URP additional light (extra cost, overexposure); reuse the scene's.
         if (!SceneHasDirectionalLight(root.gameObject))
         {
@@ -71,7 +73,12 @@ public static class AllKillStage1Builder
             lightObj.transform.SetParent(root); lightObj.transform.rotation = Quaternion.Euler(50,-30,0);
             var light = lightObj.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.2f;
         }
-        if (GameObject.Find(AllKillEnemySetup.RootName) != null) AllKillEnemySetup.RebuildNavigation(root.gameObject);
+        if (GameObject.Find(AllKillEnemySetup.RootName) != null)
+        {
+            AllKillEnemySetup.RebuildNavigation(root.gameObject);
+            AllKillEnemySetup.EnsurePlacedEnemies(root.gameObject);
+            AllKillStageProgressionSetup.Configure(root.gameObject);
+        }
         Undo.RegisterCreatedObjectUndo(root.gameObject, "Build Stage 1 Prototype");
         Selection.activeGameObject = root.gameObject;
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());

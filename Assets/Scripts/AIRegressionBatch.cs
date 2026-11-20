@@ -9,6 +9,9 @@ using UnityEditor.SceneManagement;
 // Explicit Play Mode runner: reload the fixture between suites, never save runtime changes.
 public sealed class AIRegressionBatch : MonoBehaviour
 {
+    public int firstSuite;
+    public int lastSuite = 9;
+    public string reportPath = "Logs/AIRegressionBatch.txt";
     IEnumerator Start()
     {
         DontDestroyOnLoad(gameObject);
@@ -23,8 +26,8 @@ public sealed class AIRegressionBatch : MonoBehaviour
         var files = new[] { "AIStabilityVerification", "EnemyPatrolVerification", "EnemyDamageAwarenessVerification",
             "EnemyVerification", "EnemyVisionVerification", "IntegratedAimVerification", "WeaponVerification",
             "TopVerticalAimVerification", "MovementVerification", "CameraQVerification" };
-        File.WriteAllText("Logs/AIRegressionBatch.txt", "START actual Play Mode regression\n");
-        for (int i = 0; i < suites.Length; i++)
+        File.WriteAllText(reportPath, "START actual Play Mode regression\n");
+        for (int i = Mathf.Max(0,firstSuite); i < suites.Length && i <= lastSuite; i++)
         {
             EditorSceneManager.LoadSceneInPlayMode(scene,new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
@@ -44,10 +47,10 @@ public sealed class AIRegressionBatch : MonoBehaviour
             var done = File.Exists(file) && File.GetLastWriteTimeUtc(file) != before && Time.realtimeSinceStartup < deadline;
             var content = done ? File.ReadAllText(file) : "TIMEOUT";
             var status = done && !content.Contains("FAIL") && !content.Contains("BLOCKED") ? "PASS" : "FAIL";
-            File.AppendAllText("Logs/AIRegressionBatch.txt",$"{status} {suites[i].Name}: {(done ? file : "TIMEOUT")}\n");
+            File.AppendAllText(reportPath,$"{status} {suites[i].Name}: {(done ? file : "TIMEOUT")}\n");
         }
-        File.AppendAllText("Logs/AIRegressionBatch.txt", "COMPLETE\n");
-        Debug.Log("AI regression batch complete. See Logs/AIRegressionBatch.txt");
+        File.AppendAllText(reportPath, "COMPLETE\n");
+        Debug.Log("AI regression batch complete. See " + reportPath);
     }
 }
 #endif

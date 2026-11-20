@@ -74,9 +74,21 @@ public static class AllKillEnemySetup
         var playerHealth = player.GetComponent<PlayerHealth>();
         if (playerHealth == null) playerHealth = Undo.AddComponent<PlayerHealth>(player.gameObject);
         RebuildNavigation(stage);
+        EnsurePlacedEnemies(stage);
+        AllKillStageProgressionSetup.Configure(stage);
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(stage.scene);
+        EditorSceneManager.SaveScene(stage.scene);
+    }
+
+    public static void EnsurePlacedEnemies(GameObject stage)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        var playerHealth = Object.FindAnyObjectByType<PlayerHealth>();
+        if (prefab == null || playerHealth == null) throw new System.InvalidOperationException("Enemy prefab/player health missing.");
         var enemyRoot = GameObject.Find(RootName);
         if (enemyRoot == null) enemyRoot = new GameObject(RootName);
-        foreach (var markerName in new[] { "EnemySpawn_A1", "EnemySpawn_A2", "EnemySpawn_B3" })
+        foreach (var markerName in new[] { "EnemySpawn_A1", "EnemySpawn_A2", "EnemySpawn_B1", "EnemySpawn_B2", "EnemySpawn_B3", "EnemySpawn_C1", "EnemySpawn_C2" })
         {
             var marker = stage.transform.Find(markerName);
             if (marker == null) continue;
@@ -91,9 +103,6 @@ public static class AllKillEnemySetup
             enemy.GetComponent<EnemyAI>().player = playerHealth;
             PrefabUtility.RecordPrefabInstancePropertyModifications(enemy.GetComponent<EnemyAI>());
         }
-        AssetDatabase.SaveAssets();
-        EditorSceneManager.MarkSceneDirty(stage.scene);
-        EditorSceneManager.SaveScene(stage.scene);
     }
 
     public static void PreserveEnemies(Transform stage)

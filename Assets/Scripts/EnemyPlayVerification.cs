@@ -98,14 +98,19 @@ public sealed class EnemyPlayVerification : MonoBehaviour
         yield return Wait(.3f);
         Check("Leaving attack range resumes Chase", enemy.State == EnemyAI.AIState.Chase);
         enemy.enabled = false;
+        // The chase fixture is 12m behind the player and can project below the
+        // Game view. Use a visible fixture for the independent weapon-hit assertion.
+        MovePlayer(enemy.transform.position + Vector3.forward * 6);
+        yield return Wait(.15f); // Let the camera follow before projecting the target.
         var cam = player.cameraRig.GetComponent<Camera>();
         var pointer = (Vector2)cam.WorldToScreenPoint(enemy.GetComponentInChildren<Collider>().bounds.center);
+        Check("Weapon fixture projects inside camera viewport",cam.pixelRect.Contains(pointer),$"pointer={pointer}");
         if (player.cameraRig.CursorReleased) { Pointer(pointer, true); yield return Wait(.05f); Pointer(pointer); yield return Wait(.05f); }
         Pointer(pointer); yield return Wait(.5f);
         var before = weapon.TotalShots;
         Pointer(pointer, true); yield return Wait(.06f); Pointer(pointer); yield return Wait(.06f);
         var health = enemy.GetComponent<EnemyHealth>();
-        Check("PlayerWeapon hits child collider HP100 to90", weapon.TotalShots == before + 1 && health.CurrentHealth == 90 && weapon.LastShot.collider != null && weapon.LastShot.collider.transform.IsChildOf(enemy.transform), $"shots={weapon.TotalShots-before}, hp={health.CurrentHealth}");
+        Check("PlayerWeapon hits child collider HP100 to90", weapon.TotalShots == before + 1 && health.CurrentHealth == 90 && weapon.LastShot.collider != null && weapon.LastShot.collider.transform.IsChildOf(enemy.transform), $"shots={weapon.TotalShots-before}, hp={health.CurrentHealth}, focused={Application.isFocused}, shoulder={player.cameraRig.IsShoulderView}, pointer={pointer}, current={player.RuntimeInputs.FindAction("Player/Point").ReadValue<Vector2>()}, hit={weapon.LastShot.collider?.name}, origin={weapon.LastShot.origin}, end={weapon.LastShot.end}, target={enemy.transform.position}");
         enemy.enabled = true;
         var deaths = 0; health.died.AddListener(() => deaths++);
         health.TakeDamage(90, enemy.transform.position, Vector3.forward);

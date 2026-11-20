@@ -39,7 +39,7 @@ public sealed class EnemyPatrolPlayVerification : MonoBehaviour
         player=FindAnyObjectByType<PlayerMovement>(); authored=GameObject.Find("Stage01_Enemies");
         MovePlayer(new Vector3(0,.3f,-42));
         var enemies=authored.GetComponentsInChildren<EnemyAI>();
-        Check("Authored stats 50deg 15m 5m 1.5mps 1sec",enemies.Length==3 && enemies[0].Stats.fieldOfView==50 && enemies[0].Stats.detectionRange==15 && enemies[0].Stats.patrolRadius==5 && enemies[0].Stats.patrolSpeed==1.5f && enemies[0].Stats.patrolWait==1);
+        Check("Authored stats 50deg 15m 5m 1.5mps 1sec",enemies.Length==7 && enemies[0].Stats.fieldOfView==50 && enemies[0].Stats.detectionRange==15 && enemies[0].Stats.patrolRadius==5 && enemies[0].Stats.patrolSpeed==1.5f && enemies[0].Stats.patrolWait==1);
         var maxRadius=0f; var maxSpeed=0f; var pathInside=true; var waitOk=true;
         var arrivals=new int[enemies.Length]; var selected=new int[enemies.Length];
         var waitStart=new float[enemies.Length]; var waitPosition=new Vector3[enemies.Length];
