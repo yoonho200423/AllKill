@@ -26,7 +26,12 @@ public sealed class EnemyAI : MonoBehaviour
     private NavMeshAgent agent;
     private readonly RaycastHit[] hits = new RaycastHit[32];
     private readonly Collider[] overlaps = new Collider[16];
-    private float nextSense, nextPath, lastSeen, nextBind, tracerEnd;
+    private float nextSense, nextPath, nextBind, tracerEnd;
+    private float pursuitStarted, searchStarted = -1, returnStarted, returnCooldown;
+    private int chaseFailures, returnAttempts, bindFailures;
+    public bool IsSearching => Target != null && searchStarted >= 0;
+    public float SearchStartedAt => searchStarted;
+    private const float MaxPursuitSeconds = 60;
     private double nextShot;
     private bool remembers;
     public Vector3 PatrolCenter { get; private set; }
@@ -71,12 +76,13 @@ public sealed class EnemyAI : MonoBehaviour
     {
         if (agent.enabled && agent.isOnNavMesh) return true;
         if (Time.time < nextBind) return false;
-        nextBind = Time.time + 1;
+        nextBind = Time.time + (++bindFailures >= 3 ? 10 : 1);
         agent.enabled = false;
         var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
         if (!NavMesh.SamplePosition(transform.position, out var hit, Stats.spawnSampleRadius, filter)) return false;
         transform.position = hit.position;
         agent.enabled = true;
+        bindFailures = 0;
         return agent.isOnNavMesh;
     }
     private void Update()
@@ -91,7 +97,13 @@ public sealed class EnemyAI : MonoBehaviour
             Sense();
         }
         if (Target != null && (!Target.isActiveAndEnabled || Target.IsDead)) ClearTarget();
-        if (!BindAgent()) { ChangeState(Target != null ? AIState.Chase : returning ? AIState.Return : AIState.Patrol); return; }
+        if (Target != null && !HasLineOfSight && Time.time - pursuitStarted >= MaxPursuitSeconds) ClearTarget();
+        if (!BindAgent())
+        {
+            if (returning && Time.time - returnStarted > 3 * RetryDelay) SuspendReturn();
+            ChangeState(Target != null ? AIState.Chase : returning ? AIState.Return : AIState.Patrol);
+            return;
+        }
         if (Target == null) { UpdateRoaming(); return; }
         agent.speed = Mathf.Max(0, Stats.moveSpeed);
 
@@ -113,8 +125,22 @@ public sealed class EnemyAI : MonoBehaviour
         else
         {
             ChangeState(AIState.Chase);
+            if (!HasLineOfSight && searchStarted >= 0)
+            {
+                StopMoving();
+                if (Time.time - searchStarted >= Mathf.Max(0, Stats.memoryDuration)) ClearTarget();
+                return;
+            }
             if (Time.time >= nextPath) UpdateChasePath();
-            if (!agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathInvalid) StopMoving();
+            if (Target == null) return;
+            if (IsSearching) return;
+            if (!HasLineOfSight && agent.hasPath && ReachedDestination())
+            {
+                searchStarted = Time.time;
+                StopMoving();
+                return;
+            }
+            if (!HasLineOfSight && IsStuck()) { ClearTarget(); return; }
             if (agent.desiredVelocity.sqrMagnitude > .001f) Face(transform.position + agent.desiredVelocity);
         }
     }
@@ -125,7 +151,8 @@ public sealed class EnemyAI : MonoBehaviour
     private void UpdateRoaming()
     {
         agent.speed = Mathf.Max(0, Stats.patrolSpeed);
-        if (PlanarDistance(transform.position, PatrolCenter) > Mathf.Max(0, Stats.patrolRadius) + .05f && !returning)
+        if (!returning && Time.time < returnCooldown) { ChangeState(AIState.Patrol); StopMoving(); return; }
+        if (PlanarDistance(transform.position, PatrolCenter) > Mathf.Max(0, Stats.patrolRadius) && !returning)
             BeginReturn();
         if (returning) { UpdateReturn(); return; }
         ChangeState(AIState.Patrol);
@@ -178,7 +205,7 @@ public sealed class EnemyAI : MonoBehaviour
             if (count < 2 || count >= pathCorners.Length) continue;
             var inside = true;
             for (int j = 0; j < count; j++)
-                if (PlanarDistance(pathCorners[j], PatrolCenter) > safeRadius + .01f) { inside = false; break; }
+                if (PlanarDistance(pathCorners[j], PatrolCenter) > Stats.patrolRadius + .01f) { inside = false; break; }
             if (!inside) continue; // A destination inside the circle may still require an outside detour.
             if (!agent.SetPath(roamingPath)) continue;
             agent.stoppingDistance = .2f; agent.isStopped = false;
@@ -192,11 +219,13 @@ public sealed class EnemyAI : MonoBehaviour
     {
         StopMoving(); patrolMoving = false; returning = true; returnMoving = false;
         nextReturn = Time.time;
+        returnAttempts = 0; returnStarted = Time.time;
         ChangeState(AIState.Return);
     }
     private void UpdateReturn()
     {
         ChangeState(AIState.Return);
+        if (Time.time - returnStarted > 30) { SuspendReturn(); return; }
         if (returnMoving)
         {
             if (ReachedDestination())
@@ -212,18 +241,33 @@ public sealed class EnemyAI : MonoBehaviour
             else { FaceTravel(); return; }
         }
         if (Time.time < nextReturn) return;
+        if (++returnAttempts > 3) { SuspendReturn(); return; }
         nextReturn = Time.time + RetryDelay;
         var radius = Mathf.Max(0, Stats.patrolRadius);
-        if (!NavMesh.SamplePosition(PatrolCenter, out var home, Mathf.Min(Stats.spawnSampleRadius, Mathf.Max(.1f, radius)), NavigationFilter) ||
-            PlanarDistance(home.position, PatrolCenter) > radius + .05f) { StopMoving(); return; }
-        if (Vector3.Distance(transform.position, home.position) <= .3f)
+        // Try home, then bounded alternatives in the original patrol area.
+        for (int i = 0; i < Mathf.Clamp(Stats.patrolSampleAttempts, 1, 16); i++)
         {
-            returning = false; nextPatrol = Time.time; ChangeState(AIState.Patrol); return;
+            var angle = (float)patrolRandom.NextDouble() * Mathf.PI * 2;
+            var sample = i == 0 ? PatrolCenter : PatrolCenter + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius * .75f;
+            if (!NavMesh.SamplePosition(sample, out var home, Mathf.Min(Stats.spawnSampleRadius, Mathf.Max(.1f, radius)), NavigationFilter) ||
+                PlanarDistance(home.position, PatrolCenter) > radius) continue;
+            if (!agent.CalculatePath(home.position, roamingPath) || roamingPath.status != NavMeshPathStatus.PathComplete) continue;
+            if (Vector3.Distance(transform.position, home.position) <= .3f)
+            {
+                returning = false; nextPatrol = Time.time; ChangeState(AIState.Patrol); return;
+            }
+            if (!agent.SetPath(roamingPath)) continue;
+            agent.stoppingDistance = .2f; agent.isStopped = false; returnMoving = true;
+            ResetProgress(); return;
         }
-        if (!agent.CalculatePath(home.position, roamingPath) || roamingPath.status != NavMeshPathStatus.PathComplete ||
-            !agent.SetPath(roamingPath)) { StopMoving(); return; }
-        agent.stoppingDistance = .2f; agent.isStopped = false; returnMoving = true;
-        ResetProgress();
+        StopMoving();
+    }
+    private void SuspendReturn()
+    {
+        StopMoving(); returning = returnMoving = patrolMoving = false;
+        returnCooldown = Time.time + 10;
+        nextPatrol = returnCooldown;
+        ChangeState(AIState.Patrol);
     }
     private bool ReachedDestination() => !agent.pathPending &&
         agent.pathStatus == NavMeshPathStatus.PathComplete && agent.remainingDistance <= agent.stoppingDistance + .05f;
@@ -254,7 +298,12 @@ public sealed class EnemyAI : MonoBehaviour
         patrolMoving = returning = returnMoving = false;
         Target = attacker;
         LastKnownPosition = position;
-        lastSeen = Time.time;
+        pursuitStarted = Time.time; searchStarted = -1; chaseFailures = 0;
+        ResetProgress();
+        // Discard the old perception sample immediately; the next scan is fresh.
+        InDetectionRange = Vector3.Distance(transform.position, attacker.transform.position) <= Stats.detectionRange;
+        InViewAngle = InDetectionRange && WithinViewAngle(attacker.transform.position);
+        nextSense = Time.time + Mathf.Max(.05f, Stats.senseInterval);
         remembers = true;
         IsDamageAlerted = true;
         HasLineOfSight = keepAttack;
@@ -268,12 +317,23 @@ public sealed class EnemyAI : MonoBehaviour
         nextPath = Time.time + Mathf.Max(.05f, Stats.pathInterval);
         agent.speed = Mathf.Max(0, Stats.moveSpeed);
         agent.stoppingDistance = .25f;
-        if (NavMesh.SamplePosition(LastKnownPosition, out var goal, 2, NavigationFilter))
+        if (NavMesh.SamplePosition(LastKnownPosition, out var goal, 2, NavigationFilter) &&
+            agent.CalculatePath(goal.position, roamingPath) && roamingPath.status == NavMeshPathStatus.PathComplete &&
+            agent.SetPath(roamingPath))
         {
             agent.isStopped = false;
-            if (!agent.SetDestination(goal.position)) StopMoving();
+            chaseFailures = 0;
+            if (!HasLineOfSight && Vector3.Distance(transform.position, goal.position) <= agent.stoppingDistance + .05f)
+            {
+                searchStarted = Time.time;
+                StopMoving();
+            }
         }
-        else StopMoving();
+        else
+        {
+            StopMoving();
+            if (++chaseFailures >= 3) ClearTarget();
+        }
     }
     private void Sense()
     {
@@ -290,10 +350,11 @@ public sealed class EnemyAI : MonoBehaviour
             }
             Target = candidate;
             LastKnownPosition = candidate.transform.position;
-            lastSeen = Time.time;
+            pursuitStarted = Time.time; searchStarted = -1; chaseFailures = 0;
+            ResetProgress();
             remembers = true;
         }
-        else if (Target != null && (!Target.isActiveAndEnabled || Target.IsDead || !remembers || Time.time - lastSeen > Stats.memoryDuration))
+        else if (Target != null && (!Target.isActiveAndEnabled || Target.IsDead || !remembers))
             ClearTarget();
     }
     public bool WithinViewAngle(Vector3 position)
@@ -323,6 +384,7 @@ public sealed class EnemyAI : MonoBehaviour
     private void ClearTarget()
     {
         Target = null; remembers = false; HasLineOfSight = false; IsDamageAlerted = false;
+        searchStarted = -1;
         BeginReturn();
     }
     private void Face(Vector3 point)

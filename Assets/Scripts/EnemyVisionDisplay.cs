@@ -14,6 +14,7 @@ public sealed class EnemyVisionDisplay : MonoBehaviour
     public MeshRenderer DisplayRenderer { get; private set; }
     public Mesh DisplayMesh => mesh;
     public Color DisplayColor { get; private set; }
+    public int MeshBuildCount { get; private set; }
     public bool IsVisible => DisplayRenderer != null && DisplayRenderer.enabled;
     private EnemyAI ai;
     private EnemyHealth health;
@@ -23,8 +24,6 @@ public sealed class EnemyVisionDisplay : MonoBehaviour
     private int[] triangles;
     private MaterialPropertyBlock properties;
     private float nextBuild, lastRange = -1, lastAngle = -1;
-    private Vector3 lastPosition;
-    private Quaternion lastRotation;
     private void Awake()
     {
         ai = GetComponent<EnemyAI>(); health = GetComponent<EnemyHealth>();
@@ -56,10 +55,10 @@ public sealed class EnemyVisionDisplay : MonoBehaviour
             for (int i = 0; i < count; i++) { triangles[i * 3] = 0; triangles[i * 3 + 1] = i + 1; triangles[i * 3 + 2] = i + 2; }
             lastRange = -1;
         }
-        if (Time.time < nextBuild && lastRange == stats.detectionRange && lastAngle == stats.fieldOfView &&
-            (lastPosition - transform.position).sqrMagnitude < .0001f && Quaternion.Angle(lastRotation, transform.rotation) < .1f) return;
+        // Movement must not bypass the budget. Detection has its own sensing clock.
+        if (Time.time < nextBuild && lastRange == stats.detectionRange && lastAngle == stats.fieldOfView) return;
         nextBuild = Time.time + Mathf.Max(.05f, stats.senseInterval);
-        lastRange = stats.detectionRange; lastAngle = stats.fieldOfView; lastPosition = transform.position; lastRotation = transform.rotation;
+        lastRange = stats.detectionRange; lastAngle = stats.fieldOfView;
         vertices[0] = Vector3.up * groundOffset;
         for (int i = 0; i <= count; i++)
         {
@@ -71,7 +70,12 @@ public sealed class EnemyVisionDisplay : MonoBehaviour
             var distance = ai.VisionFootprintDistance(worldDirection, Mathf.Max(0, stats.detectionRange));
             vertices[i + 1] = localDirection * distance + Vector3.up * groundOffset;
         }
-        mesh.Clear(); mesh.vertices = vertices; mesh.triangles = triangles; mesh.RecalculateBounds();
+        var topologyChanged = mesh.vertexCount != vertices.Length;
+        if (topologyChanged) mesh.Clear();
+        mesh.vertices = vertices;
+        if (topologyChanged) mesh.triangles = triangles;
+        mesh.RecalculateBounds();
+        MeshBuildCount++;
     }
     private void OnDisable() { if (DisplayRenderer != null) DisplayRenderer.enabled = false; }
     private void OnDestroy()

@@ -35,6 +35,9 @@ public sealed class EnemyHealth : MonoBehaviour, ISourceDamageable
             // A damaged listener may apply more damage; notify death only once.
             if (deathNotified) return;
             deathNotified = true;
+            // Keep the corpse renderer, but remove only this enemy's physics shapes.
+            foreach (var shape in GetComponentsInChildren<Collider>(true))
+                if (shape.GetComponentInParent<EnemyHealth>() == this) shape.enabled = false;
             if (bodyRenderer != null)
             {
                 bodyRenderer.GetPropertyBlock(colorBlock);

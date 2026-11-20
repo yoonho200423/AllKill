@@ -28,7 +28,9 @@ public sealed class AllKillCameraRig : MonoBehaviour
     private bool cursorReleased, resumeNeedsRelease;
     private CursorLockMode previousLock;
     private bool previousVisible;
-    public bool GameplayInputAllowed => !cursorReleased && !resumeNeedsRelease && Application.isFocused && Time.timeScale > 0;
+    private PlayerHealth targetHealth;
+    public bool IsGameOver => targetHealth != null && targetHealth.IsDead;
+    public bool GameplayInputAllowed => !IsGameOver && !cursorReleased && !resumeNeedsRelease && Application.isFocused && Time.timeScale > 0;
     public bool CursorReleased => cursorReleased;
 
     private void Awake()
@@ -74,6 +76,8 @@ public sealed class AllKillCameraRig : MonoBehaviour
 
     private void Update()
     {
+        BindHealth();
+        if (IsGameOver) { OnPlayerDied(); return; }
         if (!Application.isFocused || Time.timeScale <= 0 || (releaseCursorAction != null && releaseCursorAction.WasPressedThisFrame()))
             cursorReleased = true;
         else if (cursorReleased && attackAction != null && attackAction.WasPressedThisFrame())
@@ -95,8 +99,29 @@ public sealed class AllKillCameraRig : MonoBehaviour
     private void OnApplicationFocus(bool focused) { if (!focused) cursorReleased = true; }
     private void OnDisable()
     {
-        Cursor.lockState = previousLock; Cursor.visible = previousVisible;
+        if (targetHealth != null) targetHealth.died.RemoveListener(OnPlayerDied);
+        Cursor.lockState = IsGameOver ? CursorLockMode.None : previousLock;
+        Cursor.visible = IsGameOver || previousVisible;
+        targetHealth = null;
         RestorePlayerRenderers();
+    }
+
+    private void OnEnable() => BindHealth();
+    private void BindHealth()
+    {
+        var health = target != null ? target.GetComponentInParent<PlayerHealth>() : null;
+        if (health == targetHealth) return;
+        if (targetHealth != null) targetHealth.died.RemoveListener(OnPlayerDied);
+        targetHealth = health;
+        if (targetHealth != null) targetHealth.died.AddListener(OnPlayerDied);
+        if (IsGameOver) OnPlayerDied();
+    }
+    private void OnPlayerDied()
+    {
+        cursorReleased = true;
+        resumeNeedsRelease = false;
+        rotating = false;
+        ApplyCursor();
     }
 
     public void UnbindInputs(InputActionAsset actions)

@@ -75,7 +75,7 @@ public sealed class EnemyPlayVerification : MonoBehaviour
         yield return Wait(.3f);
         Check("Occlusion keeps last seen position", !enemy.HasLineOfSight && enemy.LastKnownPosition == known);
         yield return Wait(3.1f);
-        Check("Memory timeout begins return", (enemy.State == EnemyAI.AIState.Return || enemy.State == EnemyAI.AIState.Patrol) && enemy.Target == null);
+        Check("Immobile pursuit safety timeout begins return", (enemy.State == EnemyAI.AIState.Return || enemy.State == EnemyAI.AIState.Patrol) && enemy.Target == null);
         blocker.SetActive(false);
         enemy.GetComponent<NavMeshAgent>().Warp(new Vector3(-28, .05f, -35));
         enemy.Stats.moveSpeed = 3;

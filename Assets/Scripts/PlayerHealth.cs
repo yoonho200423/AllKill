@@ -13,6 +13,7 @@ public sealed class PlayerHealth : MonoBehaviour, IDamageable
     public float CurrentHealth { get; private set; }
     public bool IsDead => CurrentHealth <= 0;
     public Vector3 AimPosition => transform.TransformPoint(aimOffset);
+    private bool deathNotified;
     private void Awake() => CurrentHealth = Mathf.Max(1, maxHealth);
     private void OnEnable() { if (Active == null) Active = this; }
     private void OnDisable() { if (Active == this) Active = null; }
@@ -21,8 +22,10 @@ public sealed class PlayerHealth : MonoBehaviour, IDamageable
         if (!isActiveAndEnabled || IsDead || !float.IsFinite(amount) || amount <= 0) return;
         CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
         damaged.Invoke();
-        if (!IsDead) return;
-        // Stop gameplay input through existing lifecycle hooks; aiming code is untouched.
+        if (!IsDead || deathNotified) return;
+        deathNotified = true;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         var weapon = GetComponent<PlayerWeapon>();
         if (weapon != null) weapon.enabled = false;
         var movement = GetComponent<PlayerMovement>();
@@ -31,6 +34,6 @@ public sealed class PlayerHealth : MonoBehaviour, IDamageable
     }
     private void OnGUI()
     {
-        if (showHud) GUI.Label(new Rect(16, 46, 300, 28), IsDead ? "PLAYER DEAD" : $"HP {CurrentHealth:0}/{maxHealth:0}");
+        if (showHud) GUI.Label(new Rect(16, 46, 300, 28), IsDead ? "GAME OVER" : $"HP {CurrentHealth:0}/{maxHealth:0}");
     }
 }

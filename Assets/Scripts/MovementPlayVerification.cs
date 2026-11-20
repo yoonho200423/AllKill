@@ -32,6 +32,15 @@ public sealed class MovementPlayVerification : MonoBehaviour
         keyboard = InputSystem.AddDevice<Keyboard>();
         mouse = InputSystem.AddDevice<Mouse>();
         yield return Wait(.2f);
+        // Scene reload/focus loss releases the cursor; resume via the real input path.
+        if (player.cameraRig.CursorReleased)
+        {
+            InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Left));
+            yield return Wait(.05f);
+            InputSystem.QueueStateEvent(mouse,new MouseState());
+            yield return Wait(.05f);
+        }
+        Check("Gameplay input precondition",player.cameraRig.GameplayInputAllowed,$"focused={Application.isFocused}");
         Keys(Key.W);
         var elapsed = 0f;
         while (player.HorizontalSpeed < 3.999f && elapsed < .3f) { yield return null; elapsed += Time.deltaTime; }
@@ -79,7 +88,7 @@ public sealed class MovementPlayVerification : MonoBehaviour
         yield return Wait(rig.stats.topRotationTime+.05f);
         Check("Top Q rotates heading", !rig.IsShoulderView && Vector3.Angle(heading,rig.PlanarForward)>1,"angle="+Vector3.Angle(heading,rig.PlanarForward));
         var ray=rig.GetFireRay(new Vector2(Screen.width/2f,Screen.height/2f));
-        Check("Fire ray API", ray.direction.sqrMagnitude>.99f,"Top view ray valid; no weapon exists");
+        Check("Fire ray API", ray.direction.sqrMagnitude>.99f,"Top view ray valid");
         // Ledge walk-off: the fall must start from rest (no ground-adhesion speed carried into the air).
         Keys(); var cc=player.GetComponent<CharacterController>();
         ledge=GameObject.CreatePrimitive(PrimitiveType.Cube); ledge.name="Verification_Ledge";

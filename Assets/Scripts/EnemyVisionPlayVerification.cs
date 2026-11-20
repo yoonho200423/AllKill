@@ -110,7 +110,7 @@ public sealed class EnemyVisionPlayVerification : MonoBehaviour
         yield return Wait(1.1f);
         Check("No attacks outside cone",enemy.TotalShots==shots);
         yield return Wait(2.1f);
-        Check("Existing three-second memory expires",enemy.Target==null && (enemy.State==EnemyAI.AIState.Patrol || enemy.State==EnemyAI.AIState.Return));
+        Check("Immobile pursuit safety timeout clears target",enemy.Target==null && (enemy.State==EnemyAI.AIState.Patrol || enemy.State==EnemyAI.AIState.Return));
         stats.moveSpeed=3; stats.rotationSpeed=360;
         Move(home+Vector3.forward*12);
         var start=enemy.transform.position; yield return Wait(.6f);

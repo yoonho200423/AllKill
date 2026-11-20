@@ -38,6 +38,14 @@ public sealed class CameraQPlayVerification : MonoBehaviour
         keyboard = InputSystem.AddDevice<Keyboard>();
         mouse = InputSystem.AddDevice<Mouse>();
         yield return Wait(.15f);
+        if (rig.CursorReleased)
+        {
+            InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Left));
+            yield return Wait(.05f);
+            InputSystem.QueueStateEvent(mouse,new MouseState());
+            yield return Wait(.05f);
+        }
+        Check("Gameplay input precondition",rig.GameplayInputAllowed,$"focused={Application.isFocused}");
         var initialYaw = rig.CurrentYaw;
         var offset = cam.transform.position - player.transform.position;
         var pitch = cam.transform.eulerAngles.x;
@@ -75,7 +83,13 @@ public sealed class CameraQPlayVerification : MonoBehaviour
         var velocity=Vector3.ProjectOnPlane(player.transform.position-before,Vector3.up)/Time.deltaTime;
         Check("Movement follows rotated view",Mathf.Abs(velocity.magnitude-4)<.05f && Vector3.Angle(velocity,rig.PlanarForward)<.1f,$"speed={velocity.magnitude:F3}");
         player.SetAiming(true); Keys(Key.D,Key.LeftShift); yield return Wait(.3f);
-        Check("Aiming follows rotated view",Vector3.Angle(player.transform.forward,rig.PlanarForward)<.1f && Mathf.Abs(player.HorizontalSpeed-2.5f)<.01f);
+        // The integrated weapon owns facing toward its resolved aim point; without
+        // a weapon, movement owns facing toward the camera's planar heading.
+        var weapon = player.GetComponent<PlayerWeapon>();
+        var facing = weapon != null && weapon.isActiveAndEnabled
+            ? Vector3.ProjectOnPlane(weapon.AimPoint-player.transform.position,Vector3.up) : rig.PlanarForward;
+        var facingError = Vector3.Angle(player.transform.forward,facing);
+        Check("Aiming follows current rotation owner",facingError<.2f && Mathf.Abs(player.HorizontalSpeed-2.5f)<.01f,$"error={facingError:F3}, speed={player.HorizontalSpeed:F3}");
         Keys(); player.SetAiming(false);
         fireRay=rig.GetFireRay(new Vector2(Screen.width*.5f,Screen.height*.5f));
         Check("Top fire ray stays centered",Vector3.Angle(fireRay.direction,cam.transform.forward)<.01f);

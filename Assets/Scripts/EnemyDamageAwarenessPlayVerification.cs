@@ -102,7 +102,7 @@ public sealed class EnemyDamageAwarenessPlayVerification : MonoBehaviour
         yield return Wait(1.2f);
         Check("Cover prevents retaliation and live wall tracking",enemy.TotalShots==attacks && player.CurrentHealth==hp && enemy.LastKnownPosition==remembered);
         yield return Wait(2.1f);
-        Check("Hit memory expires using existing return policy",enemy.Target==null && !enemy.IsDamageAlerted && (enemy.State==EnemyAI.AIState.Return || enemy.State==EnemyAI.AIState.Patrol));
+        Check("Immobile pursuit exits through stuck safety timeout",enemy.Target==null && !enemy.IsDamageAlerted && (enemy.State==EnemyAI.AIState.Return || enemy.State==EnemyAI.AIState.Patrol));
         wall.SetActive(false);
         agent.Warp(new Vector3(-21,.05f,-30));Move(new Vector3(-28,.05f,-44));yield return Wait(.2f);
         Check("Displaced idle enemy enters Return",enemy.State==EnemyAI.AIState.Return);

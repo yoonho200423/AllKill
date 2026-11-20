@@ -119,9 +119,9 @@ public sealed class EnemyPatrolPlayVerification : MonoBehaviour
         MovePlayer(new Vector3(0,.3f,-42));
         yield return Wait(.25f);
         Check("Loss keeps existing last-position chase",!hunter.HasLineOfSight && hunter.Target!=null && hunter.State==EnemyAI.AIState.Chase);
-        end=Time.time+4;
+        end=Time.time+15;
         while(hunter.State!=EnemyAI.AIState.Return && Time.time<end) yield return null;
-        Check("Memory expiry switches to Return",hunter.State==EnemyAI.AIState.Return && hunter.Target==null);
+        Check("Arrival and search expiry switch to Return",hunter.State==EnemyAI.AIState.Return && hunter.Target==null);
         choices=hunter.PatrolPathSelections;
         end=Time.time+20;
         while((hunter.State!=EnemyAI.AIState.Patrol || hunter.PatrolPathSelections==choices) && Time.time<end) yield return null;
