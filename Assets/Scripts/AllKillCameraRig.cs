@@ -15,6 +15,7 @@ public sealed class AllKillCameraRig : MonoBehaviour
     public bool ViewChangedThisFrame => viewChangedFrame == Time.frameCount;
     public Vector3 PlanarForward => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
     private Camera viewCamera;
+    private readonly RaycastHit[] collisionHits = new RaycastHit[32];
     private float yaw, startYaw, targetYaw, rotationElapsed;
     private float pitch;
     private int viewChangedFrame = -1;
@@ -179,8 +180,16 @@ public sealed class AllKillCameraRig : MonoBehaviour
         var lensRadius = viewCamera.nearClipPlane * Mathf.Sqrt(1 + tangent*tangent*(1+viewCamera.aspect*viewCamera.aspect));
         var radius = Mathf.Max(stats.collisionRadius, lensRadius);
         var direction = boom / distance;
-        foreach (var hit in Physics.SphereCastAll(pivot, radius, direction, distance, stats.collisionMask, QueryTriggerInteraction.Ignore))
+        var count = Physics.SphereCastNonAlloc(pivot, radius, direction, collisionHits, distance, stats.collisionMask, QueryTriggerInteraction.Ignore);
+        var hits = collisionHits;
+        if (count == collisionHits.Length)
         {
+            hits = Physics.SphereCastAll(pivot, radius, direction, distance, stats.collisionMask, QueryTriggerInteraction.Ignore);
+            count = hits.Length;
+        }
+        for (var i = 0; i < count; i++)
+        {
+            var hit = hits[i];
             if (hit.collider.transform.IsChildOf(target)) continue;
             distance = Mathf.Min(distance, Mathf.Max(0, hit.distance - stats.collisionPadding));
         }

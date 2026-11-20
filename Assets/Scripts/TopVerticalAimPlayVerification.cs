@@ -63,6 +63,7 @@ public sealed class TopVerticalAimPlayVerification : MonoBehaviour
 
     private IEnumerator AimAndFire(GameObject target, string label, bool expectUp)
     {
+        Physics.SyncTransforms();
         pointer = cam.WorldToScreenPoint(target.GetComponent<Collider>().bounds.center);
         Pointer();
         yield return Wait(.35f);

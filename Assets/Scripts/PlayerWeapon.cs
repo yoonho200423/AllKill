@@ -52,6 +52,7 @@ public sealed class PlayerWeapon : MonoBehaviour
     private readonly GameObject[] impactPool = new GameObject[16];
     private readonly float[] impactExpiry = new float[16];
     private int nextImpact;
+    private Transform impactRoot;
     private Vector3 lastPlanarAim = Vector3.forward;
 
     private void Awake() => movement = GetComponent<PlayerMovement>();
@@ -170,6 +171,15 @@ public sealed class PlayerWeapon : MonoBehaviour
         var ray = rig.GetFireRay(screen);
         // Include camera-to-player distance so the selectable world distance covers the weapon range.
         var distance = Mathf.Max(0, stats.range) + Vector3.Distance(cam.transform.position, muzzle.position);
+        // Ignore camera-side geometry behind the player's aiming plane. Actual
+        // cover remains authoritative in the body-to-muzzle and muzzle casts.
+        if (rig.IsShoulderView)
+        {
+            var anchor = transform.position + Vector3.up * stats.aimPlaneHeight;
+            var start = Mathf.Max(0, Vector3.Dot(anchor - ray.origin, ray.direction));
+            ray.origin += ray.direction * start;
+            distance = Mathf.Max(0, distance - start);
+        }
         var hasHit = Cast(ray.origin, ray.direction, distance, out var hit, true);
         if (rig.IsShoulderView)
             AimPoint = hasHit ? hit.point : ray.GetPoint(distance);
@@ -230,9 +240,18 @@ public sealed class PlayerWeapon : MonoBehaviour
         if (!IsFinite(direction) || direction.sqrMagnitude < .0001f) return false;
         var count = Physics.RaycastNonAlloc(origin, direction, castHits, distance,
             aimSelection ? stats.aimMask : stats.hitMask, QueryTriggerInteraction.Ignore);
+        // A full NonAlloc buffer may omit the closest collider. Allocate only
+        // on overflow, preserving first-hit cover in dense scenes.
+        var hits = castHits;
+        if (count == castHits.Length)
+        {
+            hits = Physics.RaycastAll(origin, direction, distance,
+                aimSelection ? stats.aimMask : stats.hitMask, QueryTriggerInteraction.Ignore);
+            count = hits.Length;
+        }
         for (var i = 0; i < count; i++)
         {
-            var hit = castHits[i];
+            var hit = hits[i];
             if (OwnCollider(hit.collider) || hit.distance >= best) continue;
             nearest = hit; best = hit.distance;
         }
@@ -240,6 +259,7 @@ public sealed class PlayerWeapon : MonoBehaviour
     }
     private void Fire(double scheduledTime)
     {
+        var attackerPosition = transform.position;
         var aim = ResolveAimPoint();
         var origin = muzzle.position;
         var direction = aim - origin;
@@ -268,7 +288,10 @@ public sealed class PlayerWeapon : MonoBehaviour
         if (collider != null)
         {
             var damageable = collider.GetComponentInParent<IDamageable>();
-            damageable?.TakeDamage(stats.damage, end, direction);
+            if (damageable is ISourceDamageable sourced)
+                sourced.TakeDamage(new DamageInfo(transform, stats.damage, end, direction, attackerPosition));
+            else
+                damageable?.TakeDamage(stats.damage, end, direction);
             ShowImpact(end);
             if (debugLogging) Debug.Log($"[Hit] {collider.name} at {end}; damageable={damageable != null}", collider);
         }
@@ -317,7 +340,8 @@ public sealed class PlayerWeapon : MonoBehaviour
         {
             marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             marker.name = "HitEffect (pooled)";
-            marker.transform.SetParent(transform, true);
+            if (impactRoot == null) impactRoot = new GameObject("Weapon impacts (runtime)").transform;
+            marker.transform.SetParent(impactRoot, true);
             var collision = marker.GetComponent<Collider>(); collision.enabled = false; Destroy(collision);
             impactPool[slot] = marker;
         }
@@ -339,6 +363,7 @@ public sealed class PlayerWeapon : MonoBehaviour
         nextShotTime = Time.timeAsDouble; semiShotPending = false;
         if (flash != null) flash.enabled = false;
     }
+    private void OnDestroy() { if (impactRoot != null) Destroy(impactRoot.gameObject); }
     private void FixedUpdate()
     {
         for (var i = 0; i < impactPool.Length; i++)

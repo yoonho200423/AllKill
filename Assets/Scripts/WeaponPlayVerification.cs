@@ -137,6 +137,15 @@ public sealed class WeaponPlayVerification : MonoBehaviour
         // The existing shoulder camera pitches down: place the target before the
         // center ray meets the floor, rather than below the ground at 12 metres.
         var shoulderTarget=Cube("VerificationShoulderTarget",centerRay.GetPoint(6),Vector3.one,true);
+        // Resolve synchronously so camera collision cannot conceal a bad aim filter.
+        var behind = Cube("VerificationCameraSideObstacle", centerRay.GetPoint(.5f), Vector3.one * .2f);
+        Physics.SyncTransforms();
+        Check("Shoulder ignores camera-side obstacle", shoulderTarget.GetComponent<Collider>().bounds.Contains(weapon.ResolveAimPoint()));
+        behind.SetActive(false);
+        var ahead = Cube("VerificationForwardObstacle", centerRay.GetPoint(4f), Vector3.one * .4f);
+        Physics.SyncTransforms();
+        Check("Shoulder keeps forward cover selectable", ahead.GetComponent<Collider>().bounds.Contains(weapon.ResolveAimPoint()));
+        ahead.SetActive(false);
         yield return Wait(.05f); before=weapon.TotalShots;
         Mouse(true); yield return Wait(.05f); Mouse(); yield return Wait(.05f);
         Check("Shoulder center hit",rig.IsShoulderView && weapon.TotalShots==before+1 && weapon.LastShot.collider==shoulderTarget.GetComponent<Collider>(),weapon.LastShot.collider!=null?weapon.LastShot.collider.name:"miss");
@@ -166,7 +175,8 @@ public sealed class WeaponPlayVerification : MonoBehaviour
         var preserved=0;
         foreach(var sceneTarget in sceneTargets)
             if(sceneTarget.name=="TestTarget" && sceneTarget.transform.parent!=null && sceneTarget.transform.parent.name=="Stage01_TestTargets" && Mathf.Approximately(sceneTarget.CurrentHealth,100)) preserved++;
-        Check("Three preserved TestTargets healthy",preserved==3,$"count={preserved}");
+        var expectedTargets = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == "Assets/Scenes/WeaponTestScene.unity" ? 3 : 0;
+        Check("Authored targets match scene policy",preserved==expectedTargets,$"count={preserved}, expected={expectedTargets}");
         pointer=cam.WorldToScreenPoint(target.transform.position); Mouse();
         player.transform.rotation=Quaternion.LookRotation(-Vector3.ProjectOnPlane(target.transform.position-player.transform.position,Vector3.up),Vector3.up);
         before=weapon.TotalShots; Mouse(true); yield return Wait(.08f);

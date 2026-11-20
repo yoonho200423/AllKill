@@ -6,14 +6,17 @@ using UnityEditor.SceneManagement;
 public static class AllKillStage1Builder
 {
     const string RootName = "Stage01_Prototype";
-    const string TestRootName = "Stage01_TestTargets";
+
     const string MaterialFolder = "Assets/Materials";
 
     [MenuItem("AllKill/Build Stage 1 Prototype")]
-    public static void Build()
+    public static void Build() => Build(true);
+
+    // Explicit automation entry; the menu retains its replacement confirmation.
+    public static void Build(bool askBeforeReplacing)
     {
         var old = GameObject.Find(RootName);
-        if (old != null && !EditorUtility.DisplayDialog("Stage 1", "기존 Stage01_Prototype을 삭제하고 다시 만들까요?", "재생성", "취소")) return;
+        if (old != null && askBeforeReplacing && !EditorUtility.DisplayDialog("Stage 1", "기존 Stage01_Prototype을 삭제하고 다시 만들까요?", "재생성", "취소")) return;
         // Materials are shared assets; resolve them before touching the scene so a failure aborts cleanly.
         var ground = Mat("Ground", new Color(.24f,.27f,.29f));
         var wall = Mat("Walls", new Color(.43f,.46f,.48f));
@@ -24,7 +27,8 @@ public static class AllKillStage1Builder
         if (ground == null || wall == null || cover == null || container == null || accent == null || enemy == null) return;
         if (old != null)
         {
-            PreserveTestTargets(old.transform);
+
+            AllKillEnemySetup.PreserveEnemies(old.transform);
             Undo.DestroyObjectImmediate(old);
         }
         var root = new GameObject(RootName).transform;
@@ -67,21 +71,11 @@ public static class AllKillStage1Builder
             lightObj.transform.SetParent(root); lightObj.transform.rotation = Quaternion.Euler(50,-30,0);
             var light = lightObj.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.2f;
         }
+        if (GameObject.Find(AllKillEnemySetup.RootName) != null) AllKillEnemySetup.RebuildNavigation(root.gameObject);
         Undo.RegisterCreatedObjectUndo(root.gameObject, "Build Stage 1 Prototype");
         Selection.activeGameObject = root.gameObject;
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         Debug.Log("AllKill Stage 1 prototype generated. Save the scene (Ctrl+S). Spawn markers are placeholders, not gameplay logic.");
-    }
-
-    static void PreserveTestTargets(Transform stageRoot)
-    {
-        var testRootObject = GameObject.Find(TestRootName);
-        var testRoot = testRootObject != null ? testRootObject.transform : new GameObject(TestRootName).transform;
-        foreach (var health in stageRoot.GetComponentsInChildren<TargetHealth>(true))
-        {
-            if (health.gameObject.name != "TestTarget") continue;
-            Undo.SetTransformParent(health.transform, testRoot, "Preserve Stage Test Target");
-        }
     }
 
     static bool SceneHasDirectionalLight(GameObject exclude)

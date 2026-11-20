@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1031290403626413657}
   - component: {fileID: 4313821160380490282}
   - component: {fileID: 7838768864635397897}
+  - component: {fileID: 1730466820904048078}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -93,7 +94,11 @@ MonoBehaviour:
   stats: {fileID: 11400000, guid: 1bf232ee05876784aaf54cf27d390adf, type: 2}
   muzzle: {fileID: 8057832073966681751}
   aimPivot: {fileID: 7559756106926919771}
-  debugLogging: 1
+  topAimUpLimit: 45
+  topAimDownLimit: -30
+  firingAlignmentTolerance: 10
+  semiAutomaticInputBuffer: 0.2
+  debugLogging: 0
   showHud: 1
   firingStarted:
     m_PersistentCalls:
@@ -108,6 +113,27 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   ammoDepleted:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1730466820904048078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 495388901804178660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f34950b6dcf9654498e6eebef44cfe67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 100
+  aimOffset: {x: 0, y: 1, z: 0}
+  showHud: 1
+  damaged:
+    m_PersistentCalls:
+      m_Calls: []
+  died:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1 &629430939633550174
