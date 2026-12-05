@@ -1,0 +1,94 @@
+AllKill — 게임오버 / 스테이지 재시작 구현 보고
+검증일: 2026-12-06 (Asia/Seoul)
+Unity: 6000.4.1f1, 실제 Stage 01: Assets/Scenes/SampleScene.unity
+
+A. 생성 및 수정 파일
+수정:
+- Assets/Scripts/StageManager.cs: 결과 상태, 조작 정지, 사망 우선 확정, 재시작/실패 처리.
+- Assets/Scripts/StageHUD.cs: 기존 런타임 HUD Canvas에 단일 결과 패널, 다시 시작 버튼, GraphicRaycaster 및 InputSystem UI EventSystem.
+- Assets/Scripts/PlayerHealth.cs: 카메라보다 먼저 HP 초기화, 결과 이후 피해 차단, static Active 초기화, 기존 사망 중복 방지 유지. 구석 GAME OVER 중복 문구는 HP 표시로 통일.
+- Assets/Scripts/AllKillCameraRig.cs: 결과 화면 입력 차단, 새 씬에서 눌린 사격 버튼이 해제될 때까지 입력 보호.
+생성:
+- Assets/Scripts/StageResultPlayVerification.cs 및 .meta: 명시적으로 실행하는 Editor 전용 Play Mode 검증 도구. 저장 씬에 부착하지 않으며 빌드에 포함되지 않음.
+- StageResultImplementationReport.txt
+- Logs/StageResultVerification.txt
+- Screenshots/Result_GameOver1.png, Result_GameOver2.png
+- Screenshots/Result_Clear1.png, Result_Clear2.png
+- Screenshots/Result_SameFrameDeath.png, Result_Restarted.png
+씬/프리팹/스탯/입력 설정/Build Settings는 수정하지 않음. 기존 StageHUD 컴포넌트가 새 UI를 생성하므로 씬 수정이 필요하지 않음.
+
+B. 게임 상태 관리 구조
+StageManager만 상태를 소유한다. 기존 enum 값을 유지하고 Restarting만 추가했다.
+Fighting / ReachGoal = Playing, PlayerDead = GameOver, Cleared = StageClear.
+정상 흐름: Fighting -> ReachGoal -> Cleared -> Restarting -> 씬 재로드 -> Fighting.
+사망 흐름: Fighting 또는 ReachGoal -> PlayerDead -> Restarting -> 씬 재로드 -> Fighting.
+클리어는 기존 두 조건(등록된 적 7기 사망, 목표 Trigger 진입)을 그대로 검사한다.
+목표 진입 요청은 프레임 끝에 확정하여 Update/LateUpdate의 같은 프레임 사망을 먼저 처리한다.
+죽은 플레이어는 클리어할 수 없고, 확정된 클리어 이후에는 피해/사망 통지가 결과를 바꾸지 않는다.
+PlayerHealth의 기존 단발 사망 이벤트와 입력 컴포넌트 OnDisable 정리를 재사용했다.
+
+C. GAME OVER UI
+기존 Stage HUD (runtime) Canvas 하위의 Stage result panel을 재사용한다.
+화면 중앙 GAME OVER, 아래에 다시 시작 버튼, 어두운 반투명 배경.
+uGUI Text/Image/Button, 한글 OS 폰트, GraphicRaycaster, InputSystemUIInputModule 사용.
+평상시 패널 비활성. 결과일 때만 활성. 플레이어 입력과 독립된 UI 액션으로 버튼 입력을 받는다.
+커서는 None/visible, 조준선은 기존 GameplayInputAllowed 경로로 숨긴다.
+
+D. STAGE CLEAR UI
+동일한 결과 패널과 버튼을 사용하고 제목만 STAGE CLEAR로 변경한다.
+따라서 두 결과 패널이 동시에 표시될 수 없다.
+이동, 사격/재장전, 우클릭 전환, Q 회전을 차단한다.
+결과 진입 시 적 AI를 한 번 비활성화하여 기존 OnDisable로 이동/공격/이벤트 구독을 정리한다.
+EnemyAI의 탐지, 순찰, 전투 알고리즘은 변경하지 않았다.
+
+E. 씬 재시작 및 초기화 결과
+SceneManager.GetActiveScene()의 유효성, manager 소속 씬, buildIndex, CanStreamedLevelBeLoaded를 확인한다.
+현재 프로젝트는 별도 활성 BuildProfile 없이 기본 Scene List를 사용하며 SampleScene은 enabled/buildIndex 0이다.
+씬 이름 하드코딩 없이 LoadSceneAsync(buildIndex, Single)을 호출한다.
+호출 전에 Restarting으로 전환하고 버튼을 비활성화하여 중복 호출을 차단하고 Time.timeScale=1로 복원한다.
+미등록/잘못된 씬은 결과 상태를 유지하며 UI에 오류를 표시한다. 로드 시작 시 예외/실패는 결과 상태와 버튼을 복구한다.
+씬 재로드로 시작 위치 (0,0.30,-42), 초기 회전 (0,0,0), HP 100, 탄약 30, 카메라 초기 뷰/yaw, 적 7기 및 baked NavMesh가 복원됐다.
+시작 위치/회전은 sceneLoaded 시점에 측정했다. 이후 기존 중력과 포인터 조준에 의한 회전은 정상 게임 동작이다.
+적 HP/Collider/Agent/순찰 경로/탐지 기억/시야 표시, 목표와 남은 적 UI가 복원됐다.
+StageManager/PlayerHealth/EnemyHealth/EventSystem의 이전 씬 참조 및 중복 객체가 남지 않음을 검사했다.
+제품 코드에는 DontDestroyOnLoad 객체를 추가하지 않았다. Stage Builder는 기존 Editor 전용 명시적 메뉴 실행 구조를 유지한다.
+재시작 테스트에서 발견한 기존 초기화 순서 문제(카메라가 HP Awake 전에 사망으로 인식)는 PlayerHealth 실행 순서 -300으로 해결했다.
+기존 커서 정책 유지: 탑뷰 None + OS 커서 숨김, 숄더뷰 Locked + OS 커서 숨김, 결과 화면 None + OS 커서 표시.
+
+F. 실제 Play Mode 검증
+최종 전체 실행: PASS 98, FAIL 0 (Logs/StageResultVerification.txt).
+PASS: 과량 피해 HP 0 클램프, 사망 1회 통지, 중복 사망 통지 무해.
+PASS: GAME OVER -> 버튼 재시작 -> GAME OVER -> 버튼 재시작.
+PASS: 적 7기 처치 -> 실제 목표 Trigger 진입 -> STAGE CLEAR -> 버튼 재시작, 2회 반복.
+PASS: 결과 UI 배타성, 커서/조준선, W/사격/R/우클릭/Q 차단, 적 공격 정지.
+PASS: InputSystem 마우스 down/up -> InputSystemUIInputModule -> GraphicRaycaster -> 실제 Button 클릭 -> 씬 재로드 5회.
+PASS: 두 결과 상태에서 클릭 직후 버튼 비활성화와 추가 재시작 요청 거절, 단일 로드.
+PASS: 초기 위치/회전, 최대 HP/탄약, reload/fire 초기화, 입력 활성화.
+PASS: 적 7기/체력/Collider/NavMesh/순찰/기억/시야, 목표/카운트/결과 패널 초기화.
+PASS: 씬/플레이어/적/EventSystem/HUD 중복 없음, 이전 참조 파괴, Active 참조 교체.
+PASS: Time.timeScale 0에서 버튼 클릭 -> 1로 복원 -> 씬 재시작.
+PASS: 같은 프레임 마지막 적 사망 + 목표 요청 + LateUpdate 플레이어 사망 -> GameOver 우선.
+PASS: 미등록 임시 씬에서 재시작 거절 및 오류 UI/버튼 유지, 정상 씬 복구 후 재시작.
+PASS: 사격 버튼을 누른 채 재로드해도 발사 0회, 해제 후 정상 입력/조준선 복원.
+PASS: 재시작 후 걷기 4m/s, 숄더뷰/커서 잠금, 실제 사격 및 재장전, 탑뷰 Q 회전.
+PASS: 최종 컴파일 및 Editor Console 오류 0, 경고 0. 초기 검증 코드의 obsolete API 경고 8개는 수정됨(도구 과거 로그 버퍼에는 남아 있지만 최종 컴파일/Console에는 없음).
+테스트 종료 후 Play Mode를 종료했다. 원본 씬 dirty=false, 임시 검증 객체 0개.
+
+미검증:
+- OS 마우스를 직접 조작한 클릭: Windows computer-use 네이티브 파이프가 연결되지 않아 재시도 실패.
+  대신 실제 Play Mode에서 Input System 마우스 입력을 주입했다. Button.onClick.Invoke 또는 RestartStage 호출만으로 버튼 성공을 판정하지 않았다.
+- 실제 저장 장치 오류/손상된 씬 등 엔진 비동기 로드 실패와 독립 실행 빌드. 미등록 씬 처리와 로드 시작 예외 처리 코드는 있으나 I/O 장애를 유발하지 않았다.
+- 전투/AI 전체 회귀 테스트는 범위 밖이며, 이번 결과/재시작 시나리오와 연결된 동작만 실행했다.
+
+G. 기존 시스템과 충돌 여부
+이번 검증에서 미해결 충돌은 발견되지 않았다.
+PlayerMovement, PlayerWeapon, AimReticleUI, EnemyAI, EnemyHealth, StageGoalTrigger 및 스탯/프리팹의 전투 수치/클리어 조건은 수정하지 않았다.
+카메라의 기존 death/reticle/cursor 제어 경로와 PlayerHealth의 사망 guard를 활용했다.
+결과 화면에서 조작을 막는 동작은 요청에 따른 명시적인 변경이다.
+
+H. 남은 문제 및 리스크
+최종 테스트 FAIL 없음. OS 직접 클릭 및 독립 실행 빌드 검증은 위와 같이 남아 있다.
+GameView 포커스가 없으면 기존 정책에 따라 커서를 해제한다. 테스트는 Unity GameView 포커스를 확보한 상태에서 실행했다.
+클리어 확정은 WaitForEndOfFrame을 사용하므로 Editor에서 GameView가 렌더되지 않으면 재개 시까지 지연될 수 있다. 실제 게임 화면에서 동작 검증 완료.
+검증 실행 방법: Play Mode에서 GameView에 포커스를 둔 뒤 임시 GameObject에 StageResultPlayVerification을 추가한다.
+검증 도구는 현재 씬을 여러 번 재로드하고 전투 피해/입력을 주입하므로 일반 플레이 씬에는 저장하지 않는다.

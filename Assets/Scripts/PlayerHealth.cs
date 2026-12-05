@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-[DisallowMultipleComponent]
+// Initialize HP before AllKillCameraRig (-200) binds/checks health on scene reload.
+[DefaultExecutionOrder(-300), DisallowMultipleComponent]
 public sealed class PlayerHealth : MonoBehaviour, IDamageable
 {
     public static PlayerHealth Active { get; private set; }
@@ -14,12 +15,16 @@ public sealed class PlayerHealth : MonoBehaviour, IDamageable
     public bool IsDead => CurrentHealth <= 0;
     public Vector3 AimPosition => transform.TransformPoint(aimOffset);
     private bool deathNotified;
+    private bool damageBlocked;
+    public void BlockDamage() => damageBlocked = true;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetActive() => Active = null;
     private void Awake() => CurrentHealth = Mathf.Max(1, maxHealth);
     private void OnEnable() { if (Active == null) Active = this; }
     private void OnDisable() { if (Active == this) Active = null; }
     public void TakeDamage(float amount, Vector3 point, Vector3 direction)
     {
-        if (!isActiveAndEnabled || IsDead || !float.IsFinite(amount) || amount <= 0) return;
+        if (!isActiveAndEnabled || damageBlocked || IsDead || !float.IsFinite(amount) || amount <= 0) return;
         CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
         damaged.Invoke();
         if (!IsDead || deathNotified) return;
@@ -34,6 +39,6 @@ public sealed class PlayerHealth : MonoBehaviour, IDamageable
     }
     private void OnGUI()
     {
-        if (showHud) GUI.Label(new Rect(16, 46, 300, 28), IsDead ? "GAME OVER" : $"HP {CurrentHealth:0}/{maxHealth:0}");
+        if (showHud) GUI.Label(new Rect(16, 46, 300, 28), $"HP {CurrentHealth:0}/{maxHealth:0}");
     }
 }

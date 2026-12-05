@@ -25,12 +25,12 @@ public sealed class AllKillCameraRig : MonoBehaviour
     private InputActionAsset boundInputs;
     private InputAction toggleViewAction, rotateViewAction, pointAction, lookAction;
     private InputAction releaseCursorAction, attackAction;
-    private bool cursorReleased, resumeNeedsRelease;
+    private bool cursorReleased, resumeNeedsRelease = true, resultBlocked;
     private CursorLockMode previousLock;
     private bool previousVisible;
     private PlayerHealth targetHealth;
     public bool IsGameOver => targetHealth != null && targetHealth.IsDead;
-    public bool GameplayInputAllowed => !IsGameOver && !cursorReleased && !resumeNeedsRelease && Application.isFocused && Time.timeScale > 0;
+    public bool GameplayInputAllowed => !resultBlocked && !IsGameOver && !cursorReleased && !resumeNeedsRelease && Application.isFocused && Time.timeScale > 0;
     public bool CursorReleased => cursorReleased;
 
     private void Awake()
@@ -77,7 +77,7 @@ public sealed class AllKillCameraRig : MonoBehaviour
     private void Update()
     {
         BindHealth();
-        if (IsGameOver) { OnPlayerDied(); return; }
+        if (IsGameOver || resultBlocked) { OnPlayerDied(); return; }
         if (!Application.isFocused || Time.timeScale <= 0 || (releaseCursorAction != null && releaseCursorAction.WasPressedThisFrame()))
             cursorReleased = true;
         else if (cursorReleased && attackAction != null && attackAction.WasPressedThisFrame())
@@ -85,7 +85,8 @@ public sealed class AllKillCameraRig : MonoBehaviour
             cursorReleased = false;
             resumeNeedsRelease = true; // The capture click never fires a shot.
         }
-        if (resumeNeedsRelease && attackAction != null && !attackAction.IsPressed()) resumeNeedsRelease = false;
+        if (resumeNeedsRelease && attackAction != null && !attackAction.IsPressed() &&
+            (Mouse.current == null || !Mouse.current.leftButton.isPressed)) resumeNeedsRelease = false;
         ApplyCursor();
     }
 
@@ -122,6 +123,11 @@ public sealed class AllKillCameraRig : MonoBehaviour
         resumeNeedsRelease = false;
         rotating = false;
         ApplyCursor();
+    }
+    public void BlockForResult()
+    {
+        resultBlocked = true;
+        OnPlayerDied();
     }
 
     public void UnbindInputs(InputActionAsset actions)

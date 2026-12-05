@@ -39,6 +39,8 @@ public sealed class AimReticleUI : MonoBehaviour
             weapon = cameraRig.target.GetComponent<PlayerWeapon>();
         ResolveLegacyParts();
         SetRaycastTargets(false);
+        if (GetComponent<HitMarkerUI>() == null) gameObject.AddComponent<HitMarkerUI>();
+        if (GetComponent<ReloadRingUI>() == null) gameObject.AddComponent<ReloadRingUI>();
     }
 
     private void ResolveLegacyParts()

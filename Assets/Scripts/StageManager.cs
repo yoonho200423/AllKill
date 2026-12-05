@@ -1,11 +1,13 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
 public sealed class StageManager : MonoBehaviour
 {
-    public enum StageState { Fighting, ReachGoal, Cleared, PlayerDead }
+    public enum StageState { Fighting, ReachGoal, Cleared, PlayerDead, Restarting }
     public PlayerHealth player;
     public EnemyHealth[] enemies = System.Array.Empty<EnemyHealth>();
     public StageGoalTrigger goal;
@@ -15,9 +17,12 @@ public sealed class StageManager : MonoBehaviour
     public int RemainingEnemies => living.Count;
     public bool IsCleared => State == StageState.Cleared;
     public bool IsGoalReady => State == StageState.ReachGoal;
+    public bool IsPlaying => State == StageState.Fighting || State == StageState.ReachGoal;
+    public string RestartError { get; private set; }
     readonly HashSet<EnemyHealth> living = new HashSet<EnemyHealth>();
     readonly Dictionary<EnemyHealth, UnityAction> listeners = new Dictionary<EnemyHealth, UnityAction>();
     bool initialized, completionRequested;
+    Coroutine completion;
 
     // Start runs after all active EnemyHealth.Awake calls initialize health.
     void Start() { initialized = true; Subscribe(); }
@@ -56,21 +61,77 @@ public sealed class StageManager : MonoBehaviour
         if (!isActiveAndEnabled || !IsGoalReady || RemainingEnemies != 0 || source != goal ||
             entrant != player || entrant == null || entrant.IsDead || !entrant.isActiveAndEnabled) return;
         completionRequested = true;
+        if (completion == null) completion = StartCoroutine(CompleteAfterFrame());
     }
-    void LateUpdate()
+    IEnumerator CompleteAfterFrame()
     {
-        if (!completionRequested) return;
+        // Include every Update/LateUpdate damage callback, regardless of script order.
+        yield return new WaitForEndOfFrame();
+        completion = null;
+        if (!completionRequested) yield break;
         completionRequested = false;
         // A death in the same physics/update frame takes precedence over reaching the goal.
-        if (!IsGoalReady || RemainingEnemies != 0 || player == null || player.IsDead || !player.isActiveAndEnabled) return;
+        if (!IsGoalReady || RemainingEnemies != 0 || player == null || player.IsDead || !player.isActiveAndEnabled) yield break;
         State = StageState.Cleared;
+        LockResult();
         stageCleared.Invoke();
     }
     void PlayerDied()
     {
+        if (!IsPlaying || (player != null && !player.IsDead)) return;
         completionRequested = false;
-        if (!IsCleared) State = StageState.PlayerDead;
+        State = StageState.PlayerDead;
+        LockResult();
+    }
+    void LockResult()
+    {
         goal?.SetReady(false);
+        if (player != null)
+        {
+            player.BlockDamage();
+            var movement = player.GetComponent<PlayerMovement>();
+            var rig = movement != null ? movement.cameraRig : null;
+            if (rig != null) rig.BlockForResult();
+            var weapon = player.GetComponent<PlayerWeapon>();
+            if (weapon != null) weapon.enabled = false;
+            if (movement != null) movement.enabled = false;
+        }
+        // OnDisable already stops paths, tracers and unsubscribes damage awareness.
+        foreach (var enemy in enemies)
+            if (enemy != null && enemy.TryGetComponent<EnemyAI>(out var ai)) ai.enabled = false;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        GetComponent<StageHUD>()?.RefreshResult();
+    }
+    public void RestartStage()
+    {
+        if (State != StageState.PlayerDead && State != StageState.Cleared) return;
+        var scene = SceneManager.GetActiveScene();
+        RestartError = null;
+        if (!scene.IsValid() || !scene.isLoaded || scene != gameObject.scene ||
+            scene.buildIndex < 0 || !Application.CanStreamedLevelBeLoaded(scene.buildIndex))
+        {
+            RestartError = "현재 스테이지가 빌드 Scene List에 등록되지 않았습니다.";
+            GetComponent<StageHUD>()?.RefreshResult();
+            return;
+        }
+        var previous = State;
+        State = StageState.Restarting;
+        GetComponent<StageHUD>()?.RefreshResult();
+        Time.timeScale = 1;
+        try
+        {
+            // Single load reconstructs authored players, enemies, HUD and baked NavMesh.
+            var operation = SceneManager.LoadSceneAsync(scene.buildIndex, LoadSceneMode.Single);
+            if (operation == null) throw new System.InvalidOperationException("Scene load did not start.");
+        }
+        catch (System.Exception exception)
+        {
+            State = previous;
+            RestartError = "스테이지를 불러오지 못했습니다. 다시 시도하세요.";
+            Debug.LogError($"Stage restart failed: {exception.Message}", this);
+            GetComponent<StageHUD>()?.RefreshResult();
+        }
     }
     void Unsubscribe()
     {
@@ -78,5 +139,11 @@ public sealed class StageManager : MonoBehaviour
         listeners.Clear();
         if (player != null) player.died.RemoveListener(PlayerDied);
     }
-    void OnDisable() { completionRequested = false; Unsubscribe(); }
+    void OnDisable()
+    {
+        completionRequested = false;
+        if (completion != null) StopCoroutine(completion);
+        completion = null;
+        Unsubscribe();
+    }
 }

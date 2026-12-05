@@ -1,0 +1,14 @@
+﻿AllKill Hit Marker implementation
+Modified: PlayerWeapon.cs, AimReticleUI.cs
+Added: HitMarkerUI.cs and Unity-generated meta.
+Actual muzzle hit damage receiver is checked before/after TakeDamage.
+Only living EnemyHealth with decreased HP emits one EnemyHitConfirmed event per shot.
+IDamageable and EnemyHealth logic unchanged.
+UI: four non-raycast diagonal Images under existing reticle; white 0.12s, red 0.2s.
+Durations are Inspector fields on runtime HitMarkerUI. Existing ring graphic unchanged.
+Kill marker takes priority while active. UI reused, subscriptions removed on disable/destroy.
+GameplayInputAllowed and existing reticle visibility gate display; new scene resets instance state.
+Verified: compilation and current Console errors/warnings 0; Play Mode creation, four pieces, initial hidden state.
+Not verified: actual shot scenarios, timing visually, top/shoulder/Q visual placement, blocked shots,
+death/clear/restart regression, screenshots. These must not be considered PASS.
+Play Mode stopped after checks.

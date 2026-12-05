@@ -25,6 +25,7 @@ public sealed class PlayerWeapon : MonoBehaviour
     public UnityEvent reloadCompleted = new UnityEvent();
     public UnityEvent ammoDepleted = new UnityEvent();
     public event Action<ShotRecord> ShotFired;
+    public event Action<bool> EnemyHitConfirmed;
     public struct ShotRecord
     {
         public Vector3 origin, direction, end;
@@ -45,6 +46,9 @@ public sealed class PlayerWeapon : MonoBehaviour
     private bool held, pressed, wasHeld, initialized, semiShotPending;
     private double semiShotExpiry;
     private double nextShotTime, reloadEnd;
+    private float activeReloadDuration;
+    public float ReloadRemainingFraction => IsReloading && activeReloadDuration > 0
+        ? Mathf.Clamp01((float)((reloadEnd - Time.timeAsDouble) / activeReloadDuration)) : 0;
     private Light flash;
     private float flashEnd;
     private readonly RaycastHit[] castHits = new RaycastHit[32];
@@ -159,6 +163,7 @@ public sealed class PlayerWeapon : MonoBehaviour
         if (!EnsureReady() || !rig.GameplayInputAllowed || IsReloading || Ammo >= Mathf.Max(1, stats.magazineSize)) return false;
         IsReloading = true;
         reloadEnd = Time.timeAsDouble + Mathf.Max(0, stats.reloadTime);
+        activeReloadDuration = Mathf.Max(0, stats.reloadTime);
         SetFiring(false);
         reloadStarted.Invoke();
         if (debugLogging) Debug.Log("[Reload] started", this);
@@ -288,10 +293,14 @@ public sealed class PlayerWeapon : MonoBehaviour
         if (collider != null)
         {
             var damageable = collider.GetComponentInParent<IDamageable>();
+            var enemy = damageable as EnemyHealth;
+            var healthBefore = enemy != null ? enemy.CurrentHealth : 0;
             if (damageable is ISourceDamageable sourced)
                 sourced.TakeDamage(new DamageInfo(transform, stats.damage, end, direction, attackerPosition));
             else
                 damageable?.TakeDamage(stats.damage, end, direction);
+            if (enemy != null && healthBefore > 0 && enemy.CurrentHealth < healthBefore)
+                EnemyHitConfirmed?.Invoke(enemy.IsDead);
             ShowImpact(end);
             if (debugLogging) Debug.Log($"[Hit] {collider.name} at {end}; damageable={damageable != null}", collider);
         }

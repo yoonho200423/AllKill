@@ -17,7 +17,7 @@ public static class AllKillStage1Builder
     {
         if (Application.isPlaying) throw new System.InvalidOperationException("Exit Play Mode before building.");
         var old = GameObject.Find(RootName);
-        if (old != null && askBeforeReplacing && !EditorUtility.DisplayDialog("Stage 1", "기존 Stage01_Prototype을 삭제하고 다시 만들까요?", "재생성", "취소")) return;
+        if (old != null && askBeforeReplacing && !EditorUtility.DisplayDialog("Stage 1", "Rebuild Stage01_Prototype?", "Rebuild", "Cancel")) return;
         // Materials are shared assets; resolve them before touching the scene so a failure aborts cleanly.
         var ground = Mat("Ground", new Color(.24f,.27f,.29f));
         var wall = Mat("Walls", new Color(.43f,.46f,.48f));
@@ -133,7 +133,7 @@ public static class AllKillStage1Builder
             var marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             marker.name="EditorMarker_VisualOnly"; marker.transform.SetParent(go.transform);
             marker.transform.localPosition=Vector3.zero; marker.transform.localScale=Vector3.one;
-            marker.GetComponent<Renderer>().sharedMaterial=material;
+            marker.GetComponent<Renderer>().sharedMaterial=material; marker.GetComponent<Renderer>().enabled=false; go.AddComponent<SpawnMarkerGizmo>();
             Object.DestroyImmediate(marker.GetComponent<Collider>());
         }
     }
