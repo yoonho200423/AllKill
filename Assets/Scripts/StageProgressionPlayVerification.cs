@@ -15,6 +15,11 @@ public sealed class StageProgressionPlayVerification : MonoBehaviour
     string scenePath;
     int clears, defeated;
     public bool Finished { get; private set; }
+    public bool hudOnly;
+    bool MatchesCount() => hud.CountText == $"남은 적  {manager.RemainingEnemies:00} / {manager.enemies.Where(e=>e!=null).Distinct().Count():00}" &&
+        hud.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t=>t.text==hud.CountText);
+    bool MatchesObjective(string expected) => hud.ObjectiveText == expected &&
+        hud.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t=>t.text==expected);
     void Check(string name,bool pass,string detail="")
     {
         results.Add($"{(pass ? "PASS" : "FAIL")} {name}: {detail}");
@@ -50,7 +55,12 @@ public sealed class StageProgressionPlayVerification : MonoBehaviour
     {
         DontDestroyOnLoad(gameObject); scenePath=SceneManager.GetActiveScene().path;
         yield return Fresh();
-        Check("Seven authored enemies alive at once and initial objective",manager.enemies.Length==7 && manager.enemies.All(e=>e.gameObject.activeInHierarchy && !e.IsDead) && manager.RemainingEnemies==7 && manager.State==StageManager.StageState.Fighting && hud.ObjectiveText=="목표: 모든 적 처치" && hud.CountText=="남은 적: 7");
+        Check("Seven authored enemies alive at once and initial objective",manager.enemies.Length==7 && manager.enemies.All(e=>e.gameObject.activeInHierarchy && !e.IsDead) && manager.RemainingEnemies==7 && manager.State==StageManager.StageState.Fighting && MatchesObjective("목표: 모든 적 처치") && MatchesCount());
+        if (hudOnly) {
+            KillAll(); yield return Wait(.2f);
+            Check("All-dead HUD switches objective",manager.IsGoalReady && manager.RemainingEnemies==0 && MatchesObjective("목표: 최종 도착 지점으로 이동") && MatchesCount() && manager.goal.readyIndicator.activeSelf && !hud.ClearVisible);
+            Finished=true; Debug.Log(string.Join("\n",results)); yield break;
+        }
         Check("All seven spawn on NavMesh with retained AI stats",manager.enemies.All(e=>e.GetComponent<NavMeshAgent>().isOnNavMesh && e.stats.fieldOfView==50 && e.stats.patrolRadius==5));
         Check("Existing StageExit geometry is a non-solid trigger",manager.goal.name=="StageExit" && manager.goal.GetComponent<BoxCollider>().isTrigger && manager.goal.GetComponent<Rigidbody>().isKinematic && !manager.goal.readyIndicator.activeSelf);
         yield return Capture("Start");
@@ -64,7 +74,7 @@ public sealed class StageProgressionPlayVerification : MonoBehaviour
         Check("Duplicate enemy death cannot decrement twice",manager.RemainingEnemies==1);
         Kill(manager.enemies[3]); yield return Wait(.2f);
         Check("Last death inside goal only opens objective",manager.IsGoalReady && manager.RemainingEnemies==0 && clears==0 && defeated==1 && manager.goal.RequiresExit);
-        Check("All-dead HUD and goal indicator enabled",hud.ObjectiveText.Contains("모든 적 처치 완료") && hud.ObjectiveText.Contains("최종 도착 지점으로 이동") && hud.CountText=="남은 적: 0" && manager.goal.readyIndicator.activeSelf && !hud.ClearVisible);
+        Check("All-dead HUD and goal indicator enabled",MatchesObjective("목표: 최종 도착 지점으로 이동") && MatchesCount() && manager.goal.readyIndicator.activeSelf && !hud.ClearVisible);
         Check("All-dead preserves movement weapon and camera",manager.player.GetComponent<PlayerMovement>().enabled && manager.player.GetComponent<PlayerWeapon>().enabled && manager.player.GetComponent<PlayerMovement>().cameraRig.enabled && Time.timeScale==1);
         yield return Capture("GoalUnlockedInside");
         // A new child Collider entering while the body is still inside must not count as re-entry.

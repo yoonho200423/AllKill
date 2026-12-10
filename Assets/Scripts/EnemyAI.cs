@@ -436,7 +436,8 @@ public sealed class EnemyAI : MonoBehaviour
         }
         TotalShots++;
         Debug.DrawRay(origin, end - origin, Color.red, .15f);
-        if (tracer != null) { tracer.SetPosition(0, origin); tracer.SetPosition(1, end); tracer.enabled = true; tracerEnd = Time.time + .06f; }
+        // Lethal damage can synchronously disable this AI via StageManager.
+        if (isActiveAndEnabled && tracer != null) { tracer.SetPosition(0, origin); tracer.SetPosition(1, end); tracer.enabled = true; tracerEnd = Time.time + .06f; }
         attackPerformed.Invoke();
         ShotFired?.Invoke(Time.timeAsDouble);
     }

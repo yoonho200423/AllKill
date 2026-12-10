@@ -40,6 +40,7 @@ public sealed class PlayerWeapon : MonoBehaviour
     public Vector3 AimPoint { get; private set; }
     public float CurrentTopAimPitch { get; private set; }
     private PlayerMovement movement;
+    private PlayerRiflePose riflePose;
     private AllKillCameraRig rig;
     private InputActionAsset boundInputs;
     private InputAction attack, reload, point;
@@ -59,7 +60,11 @@ public sealed class PlayerWeapon : MonoBehaviour
     private Transform impactRoot;
     private Vector3 lastPlanarAim = Vector3.forward;
 
-    private void Awake() => movement = GetComponent<PlayerMovement>();
+    private void Awake()
+    {
+        movement = GetComponent<PlayerMovement>();
+        riflePose = GetComponent<PlayerRiflePose>();
+    }
     private void OnEnable() => boundInputs = null;
     private bool EnsureReady()
     {
@@ -117,11 +122,15 @@ public sealed class PlayerWeapon : MonoBehaviour
     private void LateUpdate()
     {
         if (!EnsureReady() || !rig.GameplayInputAllowed) return;
+        // Animator has evaluated already. Start aiming from the held rifle, not
+        // the uncorrected animated hand; refresh again after body/pivot rotation.
+        if (riflePose != null) riflePose.EvaluatePose();
         var aim = ResolveAimPoint();
         // Rotate and gate against the same resolved target. In shoulder view this
         // includes camera/muzzle parallax, which matters for nearby obstacles.
         movement.RotateForWeapon(aim-transform.position);
-        if (aimPivot != null && aimPivot != transform && muzzle.IsChildOf(aimPivot))
+        if (aimPivot != null && aimPivot != transform &&
+            (muzzle.IsChildOf(aimPivot) || (riflePose != null && riflePose.visualMuzzle == muzzle)))
         {
             var barrelDirection = aim-aimPivot.position;
             if (barrelDirection.sqrMagnitude > .0001f)
@@ -131,6 +140,10 @@ public sealed class PlayerWeapon : MonoBehaviour
                     Mathf.Max(0, movement.stats.rotationSpeed) * Time.deltaTime);
             }
         }
+        if (riflePose != null) riflePose.EvaluatePose();
+        // Re-resolve camera/muzzle parallax and top pitch limits at the final
+        // rendered barrel position. Fire() uses this same finalized transform.
+        aim = ResolveAimPoint();
         if (rig.ViewChangedThisFrame)
         {
             nextShotTime = Math.Max(nextShotTime, Time.timeAsDouble);

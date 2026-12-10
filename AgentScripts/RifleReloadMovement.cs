@@ -1,0 +1,16 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+public class RifleReloadMovement:MonoBehaviour
+{
+ PlayerMovement move;PlayerWeapon w;PlayerRiflePose pose;PlayerRifleAnimation action;Mouse mouse;Keyboard key;Gamepad pad;GameObject floor;bool fire,r,run,moving;readonly List<string> rows=new List<string>();
+ public static string Run(){new GameObject("Moving reload verification").AddComponent<RifleReloadMovement>();return "started";}
+ void Update(){InputSystem.QueueStateEvent(pad,new GamepadState{leftStick=moving?Vector2.up:Vector2.zero});InputSystem.QueueStateEvent(key,new KeyboardState(r?(run?new[]{Key.R,Key.LeftShift}:new[]{Key.R}):(run?new[]{Key.LeftShift}:new Key[0])));var s=new MouseState{position=Camera.main.WorldToScreenPoint(move.transform.position+move.cameraRig.PlanarForward*10)};if(fire)s=s.WithButton(MouseButton.Left);InputSystem.QueueStateEvent(mouse,s);}
+ void Check(string n,bool ok,string detail=""){rows.Add((ok?"PASS ":"FAIL ")+n+" "+detail);File.WriteAllLines("Logs/RifleAnimation/MovingReload.txt",rows);}
+ IEnumerator Start(){move=FindAnyObjectByType<PlayerMovement>();w=move.GetComponent<PlayerWeapon>();pose=move.GetComponent<PlayerRiflePose>();action=move.GetComponent<PlayerRifleAnimation>();foreach(var e in FindObjectsByType<EnemyAI>())e.enabled=false;mouse=InputSystem.AddDevice<Mouse>();key=InputSystem.AddDevice<Keyboard>();pad=InputSystem.AddDevice<Gamepad>();floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.transform.position=new Vector3(200,-.5f,200);floor.transform.localScale=new Vector3(150,1,150);var c=move.GetComponent<CharacterController>();c.enabled=false;move.transform.position=new Vector3(200,.05f,200);c.enabled=true;yield return new WaitForSeconds(.5f);
+ foreach(var sprint in new[]{false,true}){run=false;fire=true;yield return new WaitForSeconds(.05f);fire=false;yield return new WaitForSeconds(.25f);run=sprint;moving=true;r=true;yield return new WaitForSeconds(.06f);r=false;yield return new WaitForSeconds(.5f);var bone=pose.animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);var rotation=bone.localRotation;var hand=pose.animator.GetBoneTransform(HumanBodyBones.LeftHand);var start=move.transform.InverseTransformPoint(hand.position);yield return new WaitForSeconds(.15f);string label=run?"Run":"Walk";Check(label+" reload/locomotion",w.IsReloading&&action.LeftGripWeight<.1f&&Mathf.Abs(move.HorizontalSpeed-(run?6.5f:4))<.01f&&Quaternion.Angle(rotation,bone.localRotation)>1&&Vector3.Distance(start,move.transform.InverseTransformPoint(hand.position))>.01f,$"speed={move.HorizontalSpeed}, legDelta={Quaternion.Angle(rotation,bone.localRotation):F2}");ScreenCapture.CaptureScreenshot("Logs/RifleAnimation/Game_"+label+"_Reload.png");yield return new WaitForSeconds(1.4f);Check(label+" restored",!w.IsReloading&&action.LeftGripWeight==1&&w.muzzle==pose.visualMuzzle);moving=false;run=false;yield return new WaitForSeconds(.8f);}Check("DONE",true);Destroy(gameObject);}
+ void OnDestroy(){if(mouse!=null&&mouse.added)InputSystem.RemoveDevice(mouse);if(key!=null&&key.added)InputSystem.RemoveDevice(key);if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);if(floor)Destroy(floor);}
+}

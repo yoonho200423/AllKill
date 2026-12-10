@@ -114,7 +114,7 @@ public sealed class StageResultPlayVerification : MonoBehaviour
             $"loaded={loadedPosition}/{loadedRotation.eulerAngles}, original={spawn}/{rotation.eulerAngles}");
         Check("HP/ammo/reload/shot reset", manager.player.CurrentHealth == manager.player.maxHealth && weapon.Ammo == weapon.stats.magazineSize && !weapon.IsReloading && !weapon.IsFiring && weapon.TotalShots == 0);
         Check("Stage/goal/HUD/time reset", manager.State == StageManager.StageState.Fighting && manager.RemainingEnemies == 7 &&
-            !manager.goal.Ready && !manager.goal.RequiresExit && !hud.ResultVisible && hud.CountText == "남은 적: 7" &&
+            !manager.goal.Ready && !manager.goal.RequiresExit && !hud.ResultVisible && hud.CountText == "남은 적  07 / 07" &&
             hud.ObjectiveText == "목표: 모든 적 처치" && Time.timeScale == 1);
         Check("Enemy health/colliders/navigation/memory/vision reset", manager.enemies.All(e => !e.IsDead && e.CurrentHealth == e.stats.maxHealth &&
             e.GetComponentsInChildren<Collider>().All(c => c.enabled) && e.GetComponent<NavMeshAgent>().isOnNavMesh &&

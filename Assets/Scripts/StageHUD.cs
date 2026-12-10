@@ -16,6 +16,7 @@ public sealed class StageHUD : MonoBehaviour
     Text objective, count, goalMarker, resultTitle, restartError;
     GameObject resultPanel;
     Canvas canvas;
+    RectTransform objectivePanel;
     readonly System.Collections.Generic.HashSet<EnemyHealth> registered = new System.Collections.Generic.HashSet<EnemyHealth>();
     Font font;
     Text hpText, ammoText;
@@ -66,6 +67,7 @@ public sealed class StageHUD : MonoBehaviour
         var panel = new GameObject("Stage objective panel",typeof(RectTransform),typeof(Image));
         panel.transform.SetParent(root.transform,false);
         var rect = panel.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0,1);
+        objectivePanel = rect;
         rect.anchoredPosition = new Vector2(24,-24); rect.sizeDelta = new Vector2(490,150);
         var image = panel.GetComponent<Image>(); image.color = new Color(.025f,.04f,.055f,.86f); image.raycastTarget = false;
         MakeText(panel.transform,"STAGE 01",22,new Vector2(16,-12),new Vector2(460,30));
@@ -167,7 +169,29 @@ public sealed class StageHUD : MonoBehaviour
         var point = cam.WorldToViewportPoint(position + Vector3.up * 2);
         if (point.z < 0) { point.x = 1-point.x; point.y = 1-point.y; }
         var rect = goalMarker.rectTransform;
-        rect.anchorMin = rect.anchorMax = new Vector2(Mathf.Clamp(point.x,.12f,.88f),Mathf.Clamp(point.y,.1f,.9f));
+        // Include the label's extents and the actual scaled HUD bounds. Fixed
+        // viewport margins alone overlap the top panel on ultrawide displays.
+        var area = ((RectTransform)canvas.transform).rect;
+        var half = rect.rect.size * .5f;
+        const float gap = 12f;
+        float minX = Mathf.Max(.12f, (half.x + gap) / area.width);
+        float maxX = Mathf.Min(.88f, 1 - (half.x + gap) / area.width);
+        float minY = Mathf.Max(.17f, (half.y + gap) / area.height);
+        float maxY = Mathf.Min(.79f, 1 - (half.y + gap) / area.height);
+        // Reserve horizontal bands occupied by the corner HUDs, including text
+        // rectangles, so the marker remains visible even at offscreen corners.
+        var corners = new Vector3[4];
+        foreach (var top in new[] { objectivePanel, count.rectTransform }) {
+            top.GetWorldCorners(corners);
+            float bottom = ((RectTransform)canvas.transform).InverseTransformPoint(corners[0]).y - area.yMin;
+            maxY = Mathf.Min(maxY, (bottom - half.y - gap) / area.height);
+        }
+        foreach (var bottom in new[] { hpText.rectTransform, ammoText.rectTransform }) {
+            bottom.GetWorldCorners(corners);
+            float top = ((RectTransform)canvas.transform).InverseTransformPoint(corners[1]).y - area.yMin;
+            minY = Mathf.Max(minY, (top + half.y + gap) / area.height);
+        }
+        rect.anchorMin = rect.anchorMax = new Vector2(Mathf.Clamp(point.x,minX,maxX),Mathf.Clamp(point.y,minY,maxY));
         rect.anchoredPosition = Vector2.zero;
         goalMarker.text = manager.goal.RequiresExit ? "밖으로 나간 뒤 다시 진입하세요" :
             $"▼ 최종 도착 지점\n{Vector3.Distance(manager.player.transform.position,position):0} m";
