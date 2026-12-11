@@ -8,6 +8,7 @@ public sealed class EnemyAI : MonoBehaviour
 {
     public enum AIState { Patrol = 0, Chase = 1, Attack = 2, Dead = 3, Return = 4 }
     public Transform muzzle;
+    public Transform legacyMuzzle;
     public LineRenderer tracer;
     public PlayerHealth player;
     public UnityEvent attackPerformed = new UnityEvent();
@@ -20,7 +21,13 @@ public sealed class EnemyAI : MonoBehaviour
     public bool IsDamageAlerted { get; private set; }
     public Vector3 LastKnownPosition { get; private set; }
     public int TotalShots { get; private set; }
+    public Vector3 LastShotOrigin { get; private set; }
+    public Vector3 LastShotDirection { get; private set; }
+    public int LastShotFrame { get; private set; } = -1;
     public event Action<double> ShotFired;
+    // Unlike ShotFired (which also records blocked attempts), this is a discharged shot.
+    public event Action<double> ShotDischarged;
+    public event Action AttackStopped;
     public EnemyStats Stats => health != null ? health.stats : GetComponent<EnemyHealth>().stats;
     private EnemyHealth health;
     private NavMeshAgent agent;
@@ -33,6 +40,8 @@ public sealed class EnemyAI : MonoBehaviour
     public float SearchStartedAt => searchStarted;
     private const float MaxPursuitSeconds = 60;
     private double nextShot;
+    private int pendingShotFrame = -1;
+    private EnemyShotAfterPose shotAfterPose;
     private bool remembers;
     public Vector3 PatrolCenter { get; private set; }
     public Vector3 PatrolDestination { get; private set; }
@@ -51,6 +60,7 @@ public sealed class EnemyAI : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<EnemyHealth>();
+        shotAfterPose = GetComponent<EnemyShotAfterPose>();
         agent = GetComponent<NavMeshAgent>();
         agent.updateRotation = false;
         roamingPath = new NavMeshPath();
@@ -67,6 +77,8 @@ public sealed class EnemyAI : MonoBehaviour
     }
     private void OnDisable()
     {
+        pendingShotFrame = -1;
+        AttackStopped?.Invoke();
         health.died.RemoveListener(Die);
         health.SurvivedDamage -= RecognizeAttacker;
         StopMoving();
@@ -119,7 +131,7 @@ public sealed class EnemyAI : MonoBehaviour
             if (Vector3.Angle(transform.forward, planar) <= Stats.fireAlignment && Time.timeAsDouble >= nextShot)
             {
                 nextShot = Time.timeAsDouble + Mathf.Max(.05f, Stats.attackInterval);
-                Shoot();
+                pendingShotFrame = Time.frameCount;
             }
         }
         else
@@ -143,6 +155,21 @@ public sealed class EnemyAI : MonoBehaviour
             if (!HasLineOfSight && IsStuck()) { ClearTarget(); return; }
             if (agent.desiredVelocity.sqrMagnitude > .001f) Face(transform.position + agent.desiredVelocity);
         }
+    }
+    private void LateUpdate()
+    {
+        // Legacy enemies without a pose finalizer still resolve in their own frame.
+        if (shotAfterPose == null) ResolvePendingShot();
+    }
+    internal void ResolvePendingShot()
+    {
+        bool due = pendingShotFrame == Time.frameCount;
+        pendingShotFrame = -1;
+        if (!due || !isActiveAndEnabled || health.IsDead || Stats == null || State != AIState.Attack ||
+            Target == null || Target.IsDead || !Target.isActiveAndEnabled ||
+            Vector3.Distance(transform.position, Target.transform.position) > Stats.attackRange) return;
+        var planar = Vector3.ProjectOnPlane(Target.AimPosition - transform.position, Vector3.up);
+        if (Vector3.Angle(transform.forward, planar) <= Stats.fireAlignment) Shoot();
     }
     private static float PlanarDistance(Vector3 a, Vector3 b) => Vector3.ProjectOnPlane(a - b, Vector3.up).magnitude;
     private NavMeshQueryFilter NavigationFilter => new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
@@ -413,6 +440,34 @@ public sealed class EnemyAI : MonoBehaviour
         }
         return !float.IsPositiveInfinity(nearest);
     }
+    private bool OriginBlocked(Vector3 origin, bool allowTargetContact = false)
+    {
+        var count = Physics.OverlapSphereNonAlloc(origin, .03f, overlaps, Stats.obstructionMask, QueryTriggerInteraction.Ignore);
+        if (count == overlaps.Length) return true;
+        for (int i = 0; i < count; i++)
+            if (!overlaps[i].transform.IsChildOf(transform) &&
+                !(allowTargetContact && overlaps[i].GetComponentInParent<PlayerHealth>() == Target)) return true;
+        var anchor = transform.position + Vector3.up * 1.2f;
+        var delta = origin - anchor;
+        return delta.sqrMagnitude > .0001f && Cast(anchor, delta.normalized, delta.magnitude, out _, allowTargetContact);
+    }
+    private bool TargetTouchesOrigin(Vector3 origin)
+    {
+        // Rays can miss when the barrel enters the CharacterController's contact skin.
+        // Use the existing 3cm muzzle volume, only after legacy-hit and wall guards.
+        var count = Physics.OverlapSphereNonAlloc(origin, .03f, overlaps, Stats.obstructionMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+            if (overlaps[i].GetComponentInParent<PlayerHealth>() == Target) return true;
+        return false;
+    }
+    private bool LegacyShotAllowed()
+    {
+        if (legacyMuzzle == null || legacyMuzzle == muzzle) return true;
+        var origin = legacyMuzzle.position;
+        if (OriginBlocked(origin)) return false;
+        return Cast(origin, (Target.AimPosition - origin).normalized, Stats.attackRange, out var hit) &&
+            hit.collider.GetComponentInParent<PlayerHealth>() == Target;
+    }
     private void Shoot()
     {
         if (Target == null || Target.IsDead || !Target.isActiveAndEnabled || !WithinViewAngle(Target.transform.position) ||
@@ -420,14 +475,19 @@ public sealed class EnemyAI : MonoBehaviour
         var origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * 1.2f;
         var direction = (Target.AimPosition - origin).normalized;
         var end = origin + direction * Stats.attackRange;
-        var anchor = transform.position + Vector3.up * 1.2f;
-        var toMuzzle = origin - anchor;
-        var count = Physics.OverlapSphereNonAlloc(origin, .03f, overlaps, Stats.obstructionMask, QueryTriggerInteraction.Ignore);
-        bool blocked = count == overlaps.Length; // Fail closed if dense geometry fills the buffer.
-        for (int i = 0; i < count; i++)
-            if (!overlaps[i].transform.IsChildOf(transform)) blocked = true;
+        // Both gates are conservative: moving the barrel must not open formerly safe cover.
+        // A blocked body-to-barrel path is not a backwards shot from the barrel to the body.
+        bool aligned = legacyMuzzle != null && legacyMuzzle != muzzle;
+        bool blocked = OriginBlocked(origin, aligned) || !LegacyShotAllowed();
+        LastShotOrigin = origin;
+        LastShotDirection = direction;
+        LastShotFrame = Time.frameCount;
         if (blocked) end = origin;
-        else if (toMuzzle.sqrMagnitude > .0001f && Cast(anchor, toMuzzle.normalized, toMuzzle.magnitude, out var cover)) end = cover.point;
+        else if (aligned && TargetTouchesOrigin(origin))
+        {
+            end = origin; // Contact hit: no artificial backwards or through-body tracer.
+            Target.TakeDamage(Stats.attackDamage, origin, direction);
+        }
         else if (Cast(origin, direction, Stats.attackRange, out var hit))
         {
             end = hit.point;
@@ -437,9 +497,10 @@ public sealed class EnemyAI : MonoBehaviour
         TotalShots++;
         Debug.DrawRay(origin, end - origin, Color.red, .15f);
         // Lethal damage can synchronously disable this AI via StageManager.
-        if (isActiveAndEnabled && tracer != null) { tracer.SetPosition(0, origin); tracer.SetPosition(1, end); tracer.enabled = true; tracerEnd = Time.time + .06f; }
+        if (isActiveAndEnabled && tracer != null) { tracer.SetPosition(0, origin); tracer.SetPosition(1, end); tracer.enabled = !blocked && (end - origin).sqrMagnitude > .00000001f; tracerEnd = Time.time + .06f; }
         attackPerformed.Invoke();
         ShotFired?.Invoke(Time.timeAsDouble);
+        if (!blocked && isActiveAndEnabled && !health.IsDead) ShotDischarged?.Invoke(Time.timeAsDouble);
     }
     private void StopMoving()
     {
@@ -452,6 +513,7 @@ public sealed class EnemyAI : MonoBehaviour
     }
     private void Die()
     {
+        pendingShotFrame = -1;
         if (State == AIState.Dead) return;
         StopMoving();
         agent.enabled = false;

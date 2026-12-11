@@ -1,0 +1,168 @@
+AllKill — 적 경호원 피격 애니메이션 완료 보고
+2026-12-12 (Asia/Seoul) / Unity 6000.4.1f1
+
+A. 사용한 피격 클립
+Assets/Kevin Iglesias/Human Animations/Animations/Male/Combat/HumanM@Damage01.fbx
+실제 클립명: HumanM@Damage01
+길이 0.6333334초, 원본 30fps, Humanoid, 비루프.
+현재 경호원 Avatar에 리타기팅한 39개 시점(60Hz)의 Chest/Neck/Head 상대 회전을 사용한다.
+비교 후보 HumanM@Damage02는 0.8666667초이며 몸통/목 회전이 더 크다.
+Damage01은 짧고 가슴 회전이 작아 기존 권총 파지 보호에 적합했다.
+여성 Damage01/02도 프로젝트에서 확인했으나 선택한 남성 Damage01만 사용했다.
+원본의 공격·사망 모션을 대용하지 않았고 외부 다운로드도 하지 않았다.
+클립 검사 원자료: Logs/EnemyHit/ClipProbe.json 및 HumanM@Damage*.png
+
+B. 수정·생성 파일
+기존 파일 수정:
+  Assets/Prefabs/BasicRangedEnemy.prefab
+새 런타임 파일:
+  Assets/Scripts/EnemyHitAnimation.cs 및 .meta
+  Assets/Scripts/EnemyHitMotion.cs 및 .meta
+새 모션 데이터:
+  Assets/Animations/EnemyHitMotion.asset 및 .meta
+검사/생성 도구(Assets 밖, 게임에 포함되지 않음):
+  AgentScripts/EnemyHitClipProbe.cs
+  AgentScripts/BuildEnemyHitMotion.cs
+  AgentScripts/EnemyHitVerification.cs
+보고서: EnemyHitAnimationReport.txt
+로그/스크린샷/백업: Logs/EnemyHit/
+
+C. EnemyHealth 연동과 실제 실행 순서
+EnemyHealth.TakeDamage(DamageInfo)는 유효한 양수 피해를 적용하고 실제 HP 감소를 확인한다.
+damaged 이벤트 뒤 HP 0이면 Collider 해제/사망 이벤트를 실행한다.
+생존한 경우에만 기존 SurvivedDamage 이벤트가 발생한다.
+EnemyHitAnimation은 이 기존 SurvivedDamage만 구독한다.
+따라서 빗나감, 장애물 차단, 무효 피해, 사망 피해로 일반 피격 모션을 시작하지 않는다.
+기존 AI도 같은 SurvivedDamage에서 RecognizeAttacker를 실행하며 해당 처리와 순서는 수정하지 않았다.
+died와 기존 AI.AttackStopped에서는 피격 재생을 초기화한다.
+EnemyHealth의 피해 계산/이벤트/사망 코드는 변경하지 않았다.
+
+평가 순서:
+  Animator 평가
+  EnemyLocomotionAnimation.LateUpdate(100): 기존 지면 보정
+  EnemyHitAnimation.LateUpdate(180): 상체 피격 상대 회전
+  EnemyPistolPose.LateUpdate(220): 기존 양손 IK
+  EnemyShotAfterPose.LateUpdate(300): 기존 실제 발사 및 Tracer
+원본의 Root/Hips/발 이동은 적용하지 않는다. 이동 Animator와 Root Motion OFF를 유지한다.
+피격 컴포넌트는 NavMeshAgent, 루트 위치/회전, 공격 타이머를 변경하지 않는다.
+
+D. 연속 피격 정책
+실제 비치명적 피해마다 DamageRequests를 증가시킨다.
+피격 모션이 재생 중이면 현재 클립을 다시 시작하거나 강도를 합산하지 않고 요청을 병합한다.
+추가 지연 반응도 예약하지 않는다. 현재 0.633초 클립을 끝내고 다음 피해에서 새 반응을 시작한다.
+마지막 피격 후 현재 모션이 끝나면 기본 Animator 자세로 복귀한다.
+이 제한은 시각 반응에만 적용되며 HP 감소나 AI 피해 인식 횟수를 제한하지 않는다.
+
+실제 플레이어 소총의 5발/초 연사 검사:
+  발사 스케줄 간격: 0.2초 × 4구간
+  실제 피해 시각: 13.8935898, 14.0937361, 14.2947362, 14.4948097, 14.6957829초
+  피해 5회, HP 90 -> 40 (매회 10)
+  피격 모션 시작 2회, 재생 중 요청 병합 3회
+  마지막 반응 종료 후 추가 반응/누적 없음
+피격 반응의 최대 회전 범위를 제한해 연속 피격 중 비정상적인 누적을 방지한다.
+
+E. 공격 반동·양손 IK 충돌 처리
+기존 EnemyPistolAnimation, EnemyPistolPose, EnemyShotAfterPose를 변경하지 않았다.
+순찰/추적 중에는 Chest/Neck/Head에 선택한 클립의 상대 회전을 적용한다.
+기존 Attack 상태에서는 Chest Transform에 쓰지 않고 목·머리 반응만 유지한다.
+목/머리는 오른손 WeaponSocket의 상위 본이 아니므로 공격 중 총구와 팔 체인을 움직이지 않는다.
+AI 상태를 변경하거나 사격을 보류하는 방식이 아니라, 피격 표현의 적용 본을 제한한 것이다.
+사망이 최우선이며, 그 다음 기존 발사/파지 보호, 피격 표현 순으로 처리한다.
+
+실측 최대값:
+  피격 가슴 회전 약 2.4005도
+  목 회전 약 2.8671도
+  머리 회전 약 10.1693도 (원본 상대 회전에 0.8 가중치)
+  공격 중 가슴 변화 0도, 피격 컴포넌트에 의한 총구 이동 0m
+  공격 중에도 머리 반응 약 10.1679도 유지
+  양손 도달 오차 최대 0.0005947cm
+  손목 각도 최대 45.0584도 (기존 제한 주변 평가 오차 포함)
+  피격 수정 전후 루트 위치/회전 및 하체 본 변화 0
+
+실제 본/스킨 확인:
+  같은 프레임에서 피격 적용 직전/직후 BakeMesh를 비교했다.
+  Enemy_A1에서 7,811개 정점 변화, 최대 정점 변위 약 4.4933cm를 확인했다.
+  Animator 상태나 이벤트 숫자만으로 시각 결과를 판정하지 않았다.
+  실제 Game View와 근접 검사 화면에서 피격 시작/반응/복귀를 확인했다.
+
+F. 적 7기 적용
+BasicRangedEnemy.prefab에 EnemyHitAnimation 1개와 모션 참조를 추가했다.
+Enemy_A1/A2/B1/B2/B3/C1/C2 모두 같은 설정을 사용한다.
+재시작 직후 7기 각각 HP 100 및 피격 카운터 0을 확인했다.
+각각 피해 1을 적용해 HP 99, 반응 1회, 실제 머리 본 및 스킨 메시 변형을 확인했다.
+모두 정상 복귀하고 컴포넌트 재활성화 후에도 피해당 이벤트가 중복되지 않았다.
+최종 편집 상태에서 7기의 피격/공격/IK 컴포넌트 각 1개, Animator 1개를 확인했다.
+
+G. Play Mode PASS / FAIL / 미검증
+최종 집중 검증: 27 PASS / 0 FAIL (Completed 표시는 집계 제외)
+
+PASS 항목:
+  실제 PlayerWeapon 명중 -> HP 감소 -> 피격 반응
+  실제 빗나간 소총 사격에서 반응 없음
+  실제 벽에 차단된 소총 사격에서 반응 없음
+  실제 5Hz 연사 5회 피해 모두 적용, 반응 병합 및 복귀
+  실제 피해 순간의 기존 즉시 인식 유지
+  피격 중 순찰 이동 약 1.337m 및 AI 방향 전환 약 45.89도
+  피격 중 Run/추적 및 기존 속도 3m/s 유지, 경직/넉백 없음
+  피격 중 사격 2회, 사격 반동 중 추가 피격 5회 확인
+  연속 피격 동안 실제 적 사격 3회, 매회 피해 10 및 반동 1회
+  사격 시각 19.6138849 / 20.6139586 / 21.6146290초
+  사격 간격 약 1.000074 / 1.000670초, 플레이어 HP 100 -> 70
+  발사 프레임 총구/실제 원점/Tracer 시작점 오차 최대·평균 0cm
+  피격 중 양손 파지 및 기존 사격 반동 유지
+  HP 0 사망 우선, 일반 피격 추가 시작 없음, 사망 후 피해 반응 없음
+  기존 Collider/AI/NavMesh 정지 및 HUD 남은 적 6명 처리
+  GAME OVER 후 반응 정지 및 2초 뒤 Tracer 잔류 없음
+  재시작 후 7기 초기화, 중복 Animator/IK/피격 컴포넌트 없음
+  재활성화 후 이벤트 중복 없음, 재시작 후 실제 소총 첫 피격 정상
+
+컴파일 오류·경고 0, 최종 콘솔 오류·경고 0, 신규 NullReferenceException 없음.
+Missing Script/Missing Motion 없음. 원본 FBX 및 기존 이동 클립 참조 유지.
+
+검증 방식 구분:
+  명중/빗나감/벽 차단/5Hz 연사/재시작 후 소총 명중은 실제 입력을 넣어 PlayerWeapon으로 실행했다.
+  이동·회전·반동 중 반복 피격과 7기 동시 검사는 기존 TakeDamage 경로로 소량 피해를 적용한
+  Play Mode 임시 조건이다. 전투 수치 에셋이나 피해 계산은 수정하지 않았다.
+  전투 중 피격으로 공격이 중단되지 않는지 확인하기 위해 일부 반복 피해는 1씩 적용했다.
+
+미검증/범위 밖:
+  모든 맵/시점/방향 조합의 장시간 연사, 별도 빌드 실행, 전체 플레이어 회귀
+  피격 방향별/부위별 별도 모션
+  기존 C-1 후방 대각선 이동 문제
+  사망 애니메이션 재생/리타기팅
+  이동하며 동시에 사격하는 새 행동은 추가하지 않음(기존 AI의 공격 시 정지 정책 유지)
+
+첫 검사에서 메시 샘플 채집보다 판정이 빨라 실패한 항목과,
+공격 중 동일 몸통 회전을 다시 써 생긴 약 0.0000119cm의 Transform 재계산 차이를 발견했다.
+메시 채집 완료 후 판정하도록 검사를 수정하고, 공격 중에는 몸통 쓰기 자체를 생략했다.
+관련 검증을 다시 실행해 27개 전부 통과했다. 최초 기록은 FirstRun.txt/FirstMetrics.json에 보존했다.
+
+H. 기존 시스템 충돌 여부
+현재 검증에서 신규 충돌은 발견되지 않았다.
+기존 175개 파일 SHA-256 비교에서 변경된 것은 BasicRangedEnemy.prefab 하나뿐이다.
+기존 EnemyHealth/EnemyAI/PlayerWeapon/EnemyPistolPose/EnemyPistolAnimation/
+EnemyShotAfterPose/EnemyLocomotionAnimation/StageManager/HUD/카메라/플레이어 스크립트는 미변경.
+프리팹 차이도 피격 컴포넌트 1개 및 참조 추가뿐이며 무기·총구 Transform을 수정하지 않았다.
+기존 AI 수치, 판정, 체력 계산, 사망 처리, 이동·공격 애니메이션을 유지했다.
+Play Mode 종료로 임시 카메라·장애물·배치·검사 컴포넌트를 제거했다.
+
+I. 남은 시각적 품질 사항
+공격 중에는 발사 자세 보호를 위해 목·머리 중심의 약한 피격 반응을 사용한다.
+전신 움찔, 경직, 넉백, 방향별/부위별 반응은 구현하지 않았다.
+연사 5회에 모션 5회를 겹쳐 보여주지 않으므로 피해 횟수와 시각 반응 시작 횟수는 다르다.
+손가락 본 부족에 따른 기존 권총 파지 외형 제약은 유지한다.
+기존 발사 후 반동과 고정 Tracer 사이의 짧은 시각적 차이는 이번 작업에서 변경하지 않았다.
+
+J. 사망 애니메이션 구현 준비 상태
+유효한 Humanoid Avatar와 21개 본, 기존 died 이벤트, 피격 반응 중단 경로가 유지된다.
+일반 피격은 생존 피해 이벤트에만 연결되어 향후 사망 전용 모션과 분리할 수 있다.
+현재 사망 처리는 기존 자세 고정·Collider 해제·AI 정지를 유지한다.
+사망 클립 선정, 리타기팅 품질 및 재생 연동은 이번 작업에서 수행하지 않았다.
+
+주요 증거:
+  Logs/EnemyHit/PlayMode.txt
+  Logs/EnemyHit/Metrics.json
+  Logs/EnemyHit/ProtectedFiles.json
+  Logs/EnemyHit/FinalAudit.json
+  Logs/EnemyHit/HitStart.png / HitPeak.png / HitReturned.png
+  Logs/EnemyHit/GameView_HitPeak.png

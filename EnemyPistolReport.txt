@@ -1,0 +1,169 @@
+AllKill 적 경호원 권총 장착 / 양손 기본 파지 검증
+2026-12-12 (Asia/Seoul), Unity 6000.4.1f1
+
+A. 사용 권총 FBX / 모델 검사
+Assets/Models/Weapons/Pistol/AllKill_Pistol.fbx
+메시 1개, 정점 2322개, 서브메시 6개. 정상 임포트됨.
+머티리얼: Pistol_Black, Pistol_Polymer, Pistol_GunMetal, Pistol_Dark,
+Pistol_Accent_Red, Pistol_SightDot. 모두 Universal Render Pipeline/Lit.
+외부 텍스처 연결 없이 FBX 내 색상 머티리얼로 표시됨. 누락/분홍색 표시 없음.
+Unity 월드 기준 크기: 폭 약 0.0356m, 높이 0.1742m, 길이 0.2388m.
+Importer globalScale=1, useFileUnits=true, useFileScale=true.
+원본 FBX 로컬 총열 축은 -Y, 임포트 루트 회전 X=270도를 적용하면 +Z.
+FBX 루트 원점은 (0,0,0), localRotation=(270,0,0), scale=(1,1,1).
+불필요한 Collider: 0개. Animator/Rigidbody/사격 컴포넌트는 권총에 추가하지 않았다.
+
+모델 원점 기준 Unity 방향으로 변환한 FBX 마커:
+Grip_Right=(0,-0.035,-0.027)
+Grip_Left=(0.030,-0.045,-0.020)
+Muzzle=(0,0.0455,0.176)
+AimPoint=(0,0.075,-0.030)
+EjectPort=(-0.016,0.053,0.050)
+별도 Trigger 마커는 없다. GunMetal 연결 메시 및 근접 렌더를 검사했다.
+방아쇠 영역 금속 부품 중심 약 (0,0,0.021), 크기 약 (0.007,0.0266,0.0147)m.
+총구 금속 부품의 전방 끝은 약 z=0.17555m이고 Muzzle 마커 z=0.176m로
+약 0.45mm 차이이므로 마커를 VisualMuzzle 기준으로 사용했다.
+적 오른손 장갑/커프의 정적 AABB 약 9.4 x 19.3 x 10.0cm.
+권총은 원본 실측 약 24cm 길이를 유지했다. 큰 장갑형 손 때문에 손가락 파지에는 제약이 있다.
+원본 권총/캐릭터 FBX 및 .meta, 메시, 재질, 본 데이터는 변경하지 않았다.
+
+B. 수정 / 생성 파일
+수정: Assets/Prefabs/BasicRangedEnemy.prefab
+생성: Assets/Scripts/EnemyPistolPose.cs 및 .meta
+생성 도구/검증: AgentScripts/EnemyPistolSetup.cs,
+AgentScripts/EnemyPistolVerification.cs, AgentScripts/EnemyPistolCombatCheck.cs
+보고서: EnemyPistolReport.txt
+증거/원복용 프리팹 백업: Logs/EnemyPistol/
+검증 도구는 Assets 밖에서 메모리 컴파일하여 실행했으며 게임 빌드와 저장된 씬에 포함하지 않았다.
+
+C. 장착 구조
+BasicRangedEnemy
+  기존 EnemyAI / EnemyHealth / NavMeshAgent / EnemyVisionDisplay / EnemyLocomotionAnimation
+  EnemyPistolPose (신규 1개)
+  Body (기존 Collider 유지)
+  Muzzle (기존 공격 원점 유지)
+  CharacterModel / EnemyModel / AllKill_Enemy_Rig / Hips / Spine / Chest
+    RightShoulder / RightUpperArm / RightLowerArm / RightHand
+      WeaponSocket
+        PistolModel (원본 FBX nested instance)
+          원본 Grip_Right / Grip_Left / Muzzle / AimPoint / EjectPort
+          VisualMuzzle (신규, 표시/측정용)
+        LeftHandGrip (신규, 보조 손목 목표)
+
+Socket localPosition=(0,0.0847300,-0.0074129)
+Socket localRotation Euler=(274.9999,180,180)
+Socket localScale=(0.9244965,0.9244965,0.9244965)
+Socket 스케일은 캐릭터의 1.0816699배 스케일을 상쇄해 권총의 실제 크기를 유지한다.
+PistolModel은 원본 localPosition=(0,0,0), localRotation=(270,0,0), scale=(1,1,1) 유지.
+VisualMuzzle은 PistolModel 기준 localPosition=(0,-0.176,0.0455), rotation=(90,0,0).
+원본 Grip_Left는 보존하고 실제 왼손 보조 위치에 별도 LeftHandGrip을 배치했다.
+원본 FBX Transform이나 마커를 수정하지 않았다.
+
+D. 양손 파지 구현
+EnemyPistolPose는 LateUpdate, 실행 순서 220에서 평가한다.
+Animator 및 EnemyLocomotionAnimation(100)의 기존 접지 보정 이후에 동작한다.
+Chest의 현재 위치를 기준으로 오른손 목표를 만들고, 적 루트의 회전 방향을 따른다.
+오른손 목표: Chest + 루트 회전 * (0.06,0.10,0.36)m.
+팔꿈치 힌트는 좌우 바깥/아래쪽에 두고, 2본 해석적 IK로 상완/전완만 회전한다.
+관절 길이를 늘리지 않으며 최대 도달 범위보다 1cm 짧게 제한한다.
+손목 굴곡이 커질 경우 팔꿈치를 도달 원 위에서 먼저 회전시켜 손목 각도를 줄인다.
+오른손을 먼저 풀고, 해당 프레임의 권총 Socket에 연결된 LeftHandGrip을 왼손 목표로 사용한다.
+손목 길이축과 전완의 굴곡 목표 한도 45도, 왼손 손바닥 보조 회전 65도.
+측정 최고 손목 각도는 Idle/Walk 약 42도, Run 약 45.08도(수치 오차 포함).
+최종 손목 목표 위치 오차는 오른손 최대 약 0.0058mm, 왼손 약 0.0049mm.
+이는 손목 IK 목표 오차이며 손가락이 실제 손잡이를 움켜쥐었다는 의미는 아니다.
+Spine/Chest/Hips/다리 회전, AI 루트, CharacterModel Transform은 이 컴포넌트에서 변경하지 않는다.
+사망한 적 또는 Animator가 꺼진 적은 파지 보정을 중단하여 기존 마지막 자세와 권총을 유지한다.
+PlayerRiflePose의 원리만 참고했고 플레이어 스크립트/컴포넌트를 수정하거나 공유하지 않았다.
+
+E. VisualMuzzle와 실제 공격 원점 차이
+기존 EnemyAI.muzzle은 여전히 루트의 Muzzle이며 localPosition=(0,1.3,0.5)m.
+기존 Shoot()의 원점, 플레이어 AimPosition을 향한 Raycast, Tracer 처리를 그대로 유지했다.
+VisualMuzzle은 EnemyAI에 연결하지 않았다.
+
+실제 Play Mode 동작별 원점 거리 범위:
+Idle: 0.1523 ~ 0.1810m
+Walk: 0.1635 ~ 0.1803m
+Run : 0.2193 ~ 0.2509m
+각 동작의 기존 Muzzle.forward와 VisualMuzzle.forward 차이는 측정상 0도.
+위 0도는 Transform 전방 비교이다. 기존 실제 사격 Ray는 플레이어 AimPosition을
+향하므로 대상 높이와 위치에 따라 시각적 총열 방향과 차이가 생긴다.
+실제 공격 사례: 원점 거리 0.17998m, 사격 Ray와 시각적 총열 각도 약 2.495도.
+Tracer 시작점이 기존 Muzzle 위치와 일치하는 것을 확인했다.
+따라서 Tracer는 시각적 권총 총구와 약 15~25cm 떨어진 위치에서 시작할 수 있다.
+요청 범위에 따라 이번 단계에서는 정렬하지 않았다.
+근거: PoseMetrics.json, ShotMuzzle.json.
+
+F. 적 7기 적용
+SampleScene Stage01_Enemies의 Enemy_A1/A2, B1/B2/B3, C1/C2 모두 적용.
+프리팹 상속으로 반영했으며 씬을 수정하지 않았다.
+각 적에 권총 1개, EnemyPistolPose 1개, 기존 Animator 1개.
+기존 Collider 1개 유지, WeaponSocket 아래 Collider 0개.
+스폰 위치, NavMeshAgent, 기존 AI 및 Health 참조 유지.
+클리어 및 GAME OVER 재시작 후 권총 7개/Animator/이동 애니메이션 복원 확인.
+GAME OVER 재시작 후 실제 적 공격으로 플레이어 HP가 다시 10 감소하는 것까지 확인했다.
+
+G. 실제 Play Mode 검증
+EnemyPistolVerification: 22 PASS / 0 FAIL (최종 로그).
+  7기 오른손 장착, 중복 없음, 기존 Collider와 Muzzle 유지.
+  Idle/Walk/Run의 양손 도달 범위, 손목 제한, 총열 전방.
+  각 동작의 실제 본 및 SkinnedMesh 변화 확인.
+  파지 적용 전/후를 같은 클립/시간으로 비교한 하체 본 회전 차이 0도.
+  Walk/Run에서 하체가 실제로 움직이며 권총 파지 유지.
+  7기 실제 순찰/대기, NavMesh 회전 중 파지 오차 유지, 루트 추가 이동 없음.
+  실제 탐지와 추적 Run, 공격 1초 간격/10 피해.
+  공격 3회에서 플레이어 HP100->70.
+  Tracer 기존 원점 유지, 활성 Tracer 도중 적 사망 후 즉시 숨김,
+  공격 중단 및 사망한 본/권총 위치 유지.
+  근거: Logs/EnemyPistol/PlayMode.txt.
+EnemyPistolCombatCheck: 23 PASS / 0 FAIL.
+  탑뷰 실제 소총 명중 HP100->90, 숄더뷰 HP90->80, 히트 마커.
+  권총 Collider 간섭 없음, 사망/모델 유지/HUD 7->6.
+  전멸 후 목표 변경, 실제 최종 트리거 STAGE CLEAR.
+  GAME OVER 및 양쪽 결과에서 재시작, 7기 권총/HP/Animator 복원.
+  재시작 후 7기 실제 Walk 다리 본 움직임 및 적 공격 10 피해 복원.
+  근거: Logs/EnemyPistol/CombatRestart.txt.
+총 45 PASS / 0 FAIL. 최초 Walk/Run 총열 방향 실패 2건은 팔꿈치 보정으로 해결했다.
+초기 실패 로그는 PlayMode-initial.txt, PoseMetrics-initial.json에 보존했다.
+
+H. PASS / FAIL / 미검증
+PASS: 기본 장착 및 양손 손목/손바닥 지지, Idle/Walk/Run 파지 유지,
+하체 보존, 기존 AI 공격/피격/사망/Tracer 종료/재시작 관련 검증.
+PASS: 컴파일 오류 0, 경고 0, 신규 NullReferenceException 0,
+Missing Script 0, 기존 애니메이션 Controller/클립 참조 유지.
+PASS: 원본 권총/캐릭터 FBX와 메타데이터 변경 없음.
+미구현: 정밀 손가락/검지 파지, 권총 공격/피격/사망 애니메이션,
+실제 공격 원점 또는 Tracer 시각 총구 정렬.
+미검증: 별도 Player 빌드, 모든 지형/프레임레이트/장시간 실행,
+모든 기존 C-1/C-2 회귀 시나리오 전체 재실행.
+C-2 관련 이번 검증은 활성 Tracer 도중 사망 시 종료와 공격 중단을 포함한다.
+
+I. 기존 시스템 충돌 여부
+관찰된 기능 충돌 없음.
+보호 대상 기존 Scripts/Data/Scenes/Animations/Models/ProjectSettings 파일
+159개 해시 비교에서 변경 0개. ProtectedFilesCheck.json 참조.
+프리팹 기존 직렬화 블록 변경은 신규 EnemyPistolPose 참조와
+오른손 본의 WeaponSocket 추가뿐이다. 기존 AI/Health/Collider/Agent/Muzzle/Tracer 설정 유지.
+순찰 5m, 시야 +/-25도, 탐지 15m, 순찰/복귀 1.5m/s,
+추적 3m/s, 공격 8m/1초/10 피해, HP100 유지.
+플레이어 이동/사격/카메라, StageManager, HUD, 기존 접지/이동 애니메이션 코드 변경 없음.
+최종 상태: Edit Mode, SampleScene dirty=false, 적 7기, 테스트 오브젝트 0개.
+FinalScene.json, FinalConsole.json 참조.
+
+J. 남은 시각적 제약
+기존 21본 캐릭터에는 손가락 본이 없고 손이 펴진 장갑형 메시이다.
+양손은 손목/손바닥 위치를 맞춰 지지하지만 손가락을 구부려 손잡이를 감싸거나
+검지를 방아쇠에 올린 정밀한 주먹 파지는 구현하지 않았다.
+근접 화면에서는 권총을 양손으로 받치는 인상과 장갑/손잡이의 일부 겹침이 남는다.
+이를 정밀 파지 품질 PASS로 처리하지 않는다.
+Run의 상체 움직임에 따라 무기 높이는 자연스럽게 변하며 총열은 적 루트 전방을 따른다.
+실제 공격 Ray의 상하 조준과 시각적 총열/Tracer 시작점 정렬은 다음 단계의 작업이다.
+플레이어의 알려진 C-1 후방 대각선 애니메이션 문제는 이번 작업과 별개이며 수정하지 않았다.
+
+시각 증거:
+SourcePistol.png: 원본 권총 근접 확인.
+Idle_0.png / Idle_20.png, Walk_0.png / Walk_20.png, Run_0.png / Run_20.png:
+최종 파지 코드의 실제 Play Mode 연속 프레임.
+LeftSupportRollTrial.png: 최종 채택한 65도 왼손 손바닥 지지 각도 근접 확인.
+TopHit.png / ShoulderHit.png / StageClear.png / GameOver.png: 전투/스테이지 증거.
+최초 HoldInitial/HoldTrial 및 LeftSupportCloseup은 조정 전 이미지로 별도 보존했다.

@@ -1,0 +1,133 @@
+AllKill — 적 권총 실제 공격 원점 / VisualMuzzle 정렬 완료 보고
+2026-12-12 (Asia/Seoul), Unity 6000.4.1f1
+
+A. 수정·생성 파일
+수정: Assets/Scripts/EnemyAI.cs
+수정: Assets/Prefabs/BasicRangedEnemy.prefab
+생성: Assets/Scripts/EnemyShotAfterPose.cs 및 .meta
+검증 전용(Assets 밖, 빌드에 포함되지 않음):
+  AgentScripts/EnemyMuzzleVerification.cs
+  AgentScripts/EnemyMuzzleSevenShots.cs
+  AgentScripts/EnemyMuzzleNearProbe.cs
+보고서: EnemyMuzzleAlignmentReport.txt
+측정·스크린샷·백업: Logs/EnemyMuzzle/
+
+B. 기존 구조와 실제 실행 순서
+EnemyAI.Update(기본 순서 0)에서 감지/회전/공격 주기 결정과 Shoot를 즉시 실행했다.
+Animator 평가 후 EnemyLocomotionAnimation.LateUpdate(100)가 지면 보정을,
+EnemyPistolPose.LateUpdate(220)가 양손 본 회전과 권총 최종 위치를 계산한다.
+따라서 기존 Shoot는 같은 프레임의 최종 파지보다 먼저 실행되었다.
+기존 실제 발사 원점은 루트 Muzzle(local 0, 1.3, 0.5)였다.
+루트 LineRenderer가 그 위치부터 Raycast 종료점까지 world 좌표로 0.06초 표시했다.
+현재 프로젝트에서 재측정한 기존 Muzzle–VisualMuzzle 거리는 14.397~25.086cm였다.
+EnemyHealth 사망 시 Collider 비활성화와 died 이벤트가 실행되고 AI.Die가 이동/Tracer를 정지한다.
+플레이어 치명타는 PlayerHealth -> StageManager.PlayerDied -> LockResult -> AI.OnDisable을
+TakeDamage 호출 안에서 동기 실행한다. 이 때문에 피해 적용 뒤 Tracer 재활성화 방지가 필요하다.
+
+C. 변경 후 구조와 동작
+BasicRangedEnemy
+  EnemyAI: muzzle = 오른손 권총의 VisualMuzzle
+           legacyMuzzle = 기존 루트 Muzzle (엄폐물 안전 판정 전용)
+  EnemyShotAfterPose (LateUpdate 순서 300)
+  Muzzle (위치·회전 유지)
+  CharacterModel / EnemyModel / AllKill_Enemy_Rig / Hips / Spine / Chest /
+    RightShoulder / RightUpperArm / RightLowerArm / RightHand / WeaponSocket /
+      PistolModel / VisualMuzzle
+
+AI.Update는 기존 순서/주기로 공격 프레임을 예약한다. 실제 발사는 파지 보정(220) 이후
+EnemyShotAfterPose(300)에서 같은 프레임에만 실행한다. 예약은 사망/비활성화 시 폐기한다.
+발사 직전 생존, 활성 상태, Attack 상태, 8m, 조준각, 기존 감지 거리/FOV/LOS를 재확인한다.
+최종 VisualMuzzle.position을 한 번 읽어 실제 Raycast와 Tracer에 같은 값을 사용한다.
+EnemyPistolPose 계산식, Animator, 권총 장착 Transform은 수정하지 않았다.
+원본 AllKill_Enemy_Rigged.fbx / AllKill_Pistol.fbx와 임포트 설정도 변경하지 않았다.
+
+D. 총구 정렬 측정 결과 (cm)
+Idle: 최대 0 / 평균 0
+Walk: 최대 0 / 평균 0
+Run: 최대 0 / 평균 0
+순찰 방향 전환: 최대 0 / 평균 0
+추적: 최대 0 / 평균 0
+공격 대기·공격 직전: 최대 0 / 평균 0
+발사 이벤트 및 파지 이후 최종 LateUpdate: 최대 0 / 평균 0
+사망 상태·재시작: 최대 0 / 평균 0
+
+일반 상태는 공격 원점 Transform과 VisualMuzzle의 실제 동일 참조를 확인했다.
+발사 프레임은 저장한 LastShotOrigin과 최종 본 평가 후 총구를 별도로 비교했다.
+집중 검사 16회 발사 시도(차단/접촉 포함), 추가로 7기 각각 실제 피해 발사 1회씩 확인했다.
+7기 개별 검사에서는 측정 frameCount와 LastShotFrame이 같은지도 확인했다.
+Tracer 시작점–실제 발사 원점 최대/평균 오차: 0cm.
+Tracer 방향–실제 사격 방향 Vector3.Angle 최대: 0.02797646도(부동소수점 측정 포함).
+Tracer는 기존 0.06초 동안 발사 시점 world 좌표를 유지한다.
+이후 애니메이션에 따른 시각 총구와의 차이 최대 0.25504cm; 발사 프레임 오차는 0cm이다.
+상태별 표본 수 및 원자료: Logs/EnemyMuzzle/Metrics.json
+
+E. 공격 거리·간격·피해량
+PASS: 공격 거리 설정 8m, 8m 경계에서 명중, 8.05m에서 공격 없음.
+PASS: 실제 자연 공격 간격 1.000624초 / 1.002410초. 설정은 1초 유지.
+PASS: 자연 공격 3회 HP 100 -> 70, 각 공격 피해량 10 유지.
+PASS: 7기 각각 피해량 10, 재시작 후 공격 복원.
+순찰 반경 5m, 시야각 전체 50도(좌우 25도), 탐지 거리 15m,
+순찰 속도 1.5m/s, 추적 속도 3m/s, HP 100 유지 확인.
+
+F. 장애물 및 근거리
+PASS: 기존 눈높이 LOS에서 플레이어가 벽 뒤이면 발사/피해 없음.
+PASS: 총구가 벽 안에 있을 때 피해 차단.
+PASS: 눈높이와 기존 원점은 열려 있고 새 총구 앞만 막힌 경우 피해 차단.
+PASS: 몸체 기준점–새 총구 사이 장애물은 돌출된 총구의 공격 차단.
+PASS: 새 총구 경로는 열려 있어도 기존 Muzzle에서 막히는 경우 피해 차단.
+PASS: 플레이어 접촉과 벽 중첩이 동시에 있어도 피해 차단.
+각 장애물은 Play Mode 임시 Collider로 구성하고, 독립적인 차단 조건도 측정했다.
+
+처음 검사에서 0.85~0.95m의 새 총구/플레이어 접촉으로 기존 명중이 소실되는 회귀를 발견했다.
+Unity Raycast의 Collider 내부/CharacterController 접촉 경계 문제를 보완했다.
+기존 3cm 총구 검사 영역에서 플레이어 접촉을 구분하며, 기존 원점의 유효 명중과
+모든 벽 안전 판정을 통과한 경우에만 실제 VisualMuzzle 위치에서 접촉 피해를 적용한다.
+접촉 사격은 종료점도 총구이므로 인위적인 역방향/몸통 관통 Tracer를 그리지 않는다.
+PASS: 0.85m, 0.90m, 0.95m, 1m 실제 AI 공격 각각 피해량 10.
+PASS: 0.70~1.20m의 9개 거리에서 기존 허용/차단 정책과 비교, 불일치 0개.
+0.70/0.75/0.80m에서 기존 원점이 차단하는 접촉은 계속 차단한다.
+자신의 자식 Collider 제외와 QueryTriggerInteraction.Ignore 정책 유지.
+권총 Collider 추가 없음; 기존 적 CapsuleCollider/NavMeshAgent 변경 없음.
+
+G. Tracer 및 C-2
+PASS: 실제 총구에서 Tracer 시작, 실제 Raycast 결과점으로 향함.
+PASS: 방향 전환 후 발사와 추적에서 공격 전환 후 발사.
+PASS: 0.06초 표시 후 숨김.
+PASS: 실제 적 치명타로 GAME OVER 발생, 즉시 Tracer 0개.
+PASS: GAME OVER 2초 후 Tracer 0개, 추가 공격 0회.
+PASS: 재시작 후 7기 모델·파지·공격 복원, finalizer 중복 없음.
+PASS: Update에서 공격이 예약된 뒤 같은 프레임에 적이 죽으면 발사/피해 취소.
+실제 렌더링 확인: Logs/EnemyMuzzle/ActualShot.png
+
+H. PASS / FAIL / 미검증
+최종 판정: 46 PASS / 0 FAIL.
+  집중 Play Mode 검증 30개 (PlayMode.txt의 Completed 표시는 집계 제외)
+  7기 개별 실제 발사 7개 (SevenShots.json)
+  근접 기존 정책 비교 9개 (NearProbe.json; 9개 모두 실제 피해 사격을 했다는 뜻은 아님)
+컴파일 오류·경고 0, 최종 콘솔 오류·경고 0, 신규 NullReferenceException 0, Missing Script 0.
+적 전멸 -> 목표 전환 -> 유효 목표 진입 요청 -> STAGE CLEAR 흐름 확인.
+
+미검증/적용 대상 아님:
+- 달리면서 동시에 공격하는 동작: 기존 AI가 공격 시 이동을 정지하므로 새로 만들지 않았다.
+  Run/추적 중 총구 원점 정렬과 정지·회전 후 실제 공격은 확인했다.
+- 모든 맵 엄폐물의 모든 각도/거리 조합, 빌드 실행, 전체 수동 플레이 회귀는 수행하지 않았다.
+- 플레이어 탑뷰/숄더뷰 사격 전체 회귀 및 기존 C-1 이동 오류 재검증은 범위 밖이다.
+- STAGE CLEAR는 테스트에서 유효 진입 요청을 호출했으며 플레이어를 직접 조작해
+  맵을 끝까지 이동하는 방식으로 다시 검증하지 않았다.
+
+I. 기존 시스템 충돌 여부
+발견한 근접 회귀는 해결 후 실제 명중·엄폐물 차단을 재검증했다. 남은 신규 충돌은 발견하지 못했다.
+Scripts/Data/Scenes/Animations/Models/ProjectSettings의 기존 161개 파일을 SHA-256 비교했다.
+변경은 허용된 EnemyAI.cs 하나뿐이다. 프리팹은 총구 참조/legacy 참조/발사 후처리 컴포넌트만 변경.
+PlayerMovement/Weapon/RiflePose/RifleAnimation/LocomotionAnimation, 카메라/HUD,
+StageManager, EnemyHealth, EnemyStats, 적 파지/애니메이션/FBX는 변경하지 않았다.
+도구가 Play Mode 전환 직후 요청한 과정에서 Pipeline 통신 ObjectDisposedException 2건이
+발생했다. 게임 코드 예외와 구분해 PipelineDiagnostics.json에 보존했고,
+최종 깨끗한 Play Mode 실행에서는 콘솔 오류·경고 0개를 확인했다.
+
+J. 남은 사항
+기존 총구의 추가 안전 판정은 의도적으로 보수적이다. 기존 원점에서 막히던 엄폐물은
+시각 총구가 노출되어도 공격을 허용하지 않는다.
+기존 Tracer 굵기/색상, 손가락 본 부족에 따른 파지 외형 제약은 변경하지 않았다.
+공격·피격·사망 애니메이션, 권총 교체 기능, C-1 수정은 구현하지 않았다.
+Play Mode를 종료해 임시 장애물·카메라·배치·검증 컴포넌트를 제거하고 편집 상태로 복원했다.

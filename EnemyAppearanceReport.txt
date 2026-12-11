@@ -1,0 +1,129 @@
+AllKill 적 경호원 외형 적용 / Play Mode 검증 보고서
+작성일: 2026-12-12 (Asia/Seoul)
+
+A. 사용한 FBX 및 실제 경로
+Assets/Models/Characters/Enemy/AllKill_Enemy_Rigged.fbx
+기존 프리팹: Assets/Prefabs/BasicRangedEnemy.prefab
+Stage 01 실제 씬: Assets/Scenes/SampleScene.unity
+배치 부모: Stage01_Enemies
+검사한 코드: Assets/Scripts/EnemyAI.cs, EnemyHealth.cs, EnemyStats.cs,
+EnemyVisionDisplay.cs, StageManager.cs, StageHUD.cs, PlayerWeapon.cs
+설정: Assets/Data/BasicEnemyStats.asset
+
+B. 수정 및 생성 파일
+게임 에셋 수정: Assets/Prefabs/BasicRangedEnemy.prefab 1개.
+기존 직렬화 블록 변경은 루트에 CharacterModel 자식 추가,
+EnemyHealth.bodyRenderer를 새 메시로 연결, Body MeshRenderer.enabled=false뿐이다.
+기존 Collider, NavMeshAgent, AI, 이벤트 참조 및 Muzzle 값은 동일하다.
+생성: AgentScripts/EnemyAppearanceSetup.cs (외형 적용 도구)
+생성: AgentScripts/EnemyAppearancePlayCheck.cs (임시 Play Mode 검증)
+두 도구는 Assets 밖에 있으며 script run으로 메모리에서 컴파일/실행한다.
+게임 빌드 및 저장된 씬에 검증 컴포넌트를 추가하지 않았다.
+생성: 본 보고서 및 Logs/EnemyAppearance/ 증거/백업 파일.
+기존 검증 실행 로그도 갱신됨: Logs/EnemyVerification.txt,
+Logs/EnemyPatrolVerification.txt, Logs/EnemyDamageAwarenessVerification.txt.
+
+C. 프리팹 구조
+BasicRangedEnemy
+  EnemyAI / EnemyHealth / NavMeshAgent / EnemyVisionDisplay / LineRenderer
+  Body: 기존 CapsuleCollider 유지, 기존 MeshFilter 유지, MeshRenderer 비활성화
+  Muzzle: 기존 발사 위치 유지
+  CharacterModel: localScale=(1.0816699,1.0816699,1.0816699)
+    localPosition=(0,-0.050199542,0), localRotation=identity
+    EnemyModel: 원본 FBX의 nested prefab instance
+      AllKill_Enemy_Mesh: SkinnedMeshRenderer
+      AllKill_Enemy_Rig: 본 계층
+Collider가 Body 자식에 있던 기존 구조를 유지했다.
+
+D. 모델 검사 / 크기 / 방향 / 지면
+실제 BakeMesh 결과 정점 10596개, 서브메시 13개, 메시 1개.
+원본 실제 높이 1.84899m, 폭 0.73976m, 깊이 0.34635m.
+적용 크기 약 폭 0.8002m / 높이 2.0000m / 깊이 0.3746m.
+전방은 +Z. 발->발가락 본 방향 및 실제 정면 렌더로 확인했다.
+모델 원점은 발 부근이며 실제 발바닥 최저점은 원본 y=0.000184m 수준.
+NavMesh 루트가 Floor보다 약 0.05m 높아 시각적 자식만 0.05m 내렸다.
+평지 실측 발 간격 약 0.000016m. C1/C2 순찰 중 각 0.021147m/0.008198m
+잔여 간격을 측정했다. 이는 기존 NavMesh 고도 차이이며 완전한 지형 추종은
+구현하지 않았다. 전 순찰 경로에서 발 간격 0을 보장하는 검증은 미검증이다.
+기존 피격 Collider의 월드 크기는 0.8 x 2.0 x 0.8m.
+모델 깊이는 약 0.4254m 더 얇고, 바닥 보정으로 모델 수직 중심이 0.05m 낮다.
+모델은 앞/뒤 대략 0.17~0.23m 범위에서 Collider보다 안쪽에 있다.
+따라서 실루엣 밖에도 기존 캡슐 피격 영역이 존재한다. 전투 판정 보호를 위해 변경하지 않았다.
+모델에는 추가 Collider가 없다.
+13개 머티리얼은 모두 URP/Lit이며 지원되는 셰이더 및 연결을 확인했다.
+외부 텍스처 연결은 없고 FBX 내 색상 머티리얼 기반 외형이다.
+정면/숄더뷰 렌더에서 누락 머티리얼의 분홍색 표시나 임시 모델 중복은 없었다.
+
+E. Humanoid 및 리깅
+본 21개, 누락된 스킨 본 참조 0개. 메시/본 로드 정상.
+현행 임포터는 Generic, Avatar 미생성, Animator 없음.
+임시 복제에서 21개 본을 HumanDescription으로 매핑하여 BuildHumanAvatar 검사:
+isValid=true, isHuman=true. 검사 후 임시 Avatar와 복제 모델을 폐기했다.
+FBX 원본과 .meta는 변경하지 않았으며 Humanoid 설정이나 Avatar를 저장하지 않았다.
+Animator, Controller, Root Motion, 애니메이션, 권총은 추가하지 않았다.
+
+F. 7기 적용
+7기 모두 BasicRangedEnemy.prefab 인스턴스이므로 씬 수정 없이 상속 적용.
+Enemy_A1 (-13,0.05,-12), Enemy_A2 (14,0.05,-10)
+Enemy_B1 (-24,0.05,15), Enemy_B2 (24,0.05,15), Enemy_B3 (2,0.05,17)
+Enemy_C1 (-14,0.06,39), Enemy_C2 (14,0.06,39)
+초기 저장 위치와 프리팹 참조 유지. 실제 Play Mode 모델 7개 및 HP 100 확인.
+클리어/게임오버 재시작 후 7기 모델, HP, Collider, NavMesh 복원 확인.
+
+G. 실행 검증과 증거
+Unity 6000.4.1f1의 실제 Play Mode에서 수행했다.
+1) 기존 EnemyPlayVerification: 23 PASS / 0 FAIL
+   탐지, 추적 3m/s, 공격 1초/10피해, 장애물 차단과 우회,
+   탑뷰 실제 PlayerWeapon 명중, HP 100->90, 사망 단발 이벤트,
+   사망 후 이동/공격 중단, 모델 회색 처리.
+   증거: Logs/EnemyAppearance/Combat.txt
+2) 기존 EnemyPatrolPlayVerification: 26 PASS / 0 FAIL
+   7기 실제 순찰 최대 반경 4.212m, 속도 1.501m/s,
+   1초 대기, 시야각 +/-25도, 탐지 15m, 탐색 만료 후 복귀,
+   시야 표시, 사망 후 시야/순찰 중단.
+   증거: Logs/EnemyAppearance/Patrol.txt
+3) 새 EnemyAppearancePlayCheck: 20 PASS / 0 FAIL
+   7기 모델/메시/본/재질/Collider/수치, 탑뷰 HP 100->90,
+   숄더뷰 HP 90->80 및 두 모드 실제 소총 명중/히트 마커,
+   사망 HP=0/Dead/NavMesh 중단/공격 중단/Collider 비활성/모델 유지,
+   HUD 7->6, 전멸 후 목표 전환, 실제 최종 트리거 진입 STAGE CLEAR,
+   GAME OVER 및 양쪽 결과에서 RestartStage를 통한 씬 재로드/7기 복원.
+   증거: Logs/EnemyAppearance/AppearanceStage.txt
+4) 기존 EnemyDamageAwarenessPlayVerification: 27 PASS / 0 FAIL
+   실제 후방 소총 명중 즉시 Chase, 탐지 거리 밖 피격 인식,
+   시야 없는 상태의 마지막 피격 위치 기억, 탐색/복귀와 사망 처리.
+   증거: Logs/EnemyAppearance/DamageAwareness.txt
+총 96 PASS / 0 FAIL. 테스트용 이동/상태 설정 및 복제 Stats는 Play Mode에만 적용.
+주요 이미지: Logs/EnemyAppearance/ShoulderHit.png, TopHit.png,
+StageClear.png, GameOver.png, ModelFront.png, PlayModeInitial.png.
+ModelFront.png는 5cm 바닥 보정 전 정면 검사 이미지이며,
+ShoulderHit.png/TopHit.png는 최종 바닥 보정 후 이미지이다.
+지면 측정: Logs/EnemyAppearance/GroundAlignment.json.
+
+H. PASS / FAIL / 미검증
+PASS: 외형 7기 적용, 재질/메시/본, 방향/크기, 기존 AI/전투/사망/스테이지 회귀.
+PASS: Console 컴파일 실패 false, 오류 0, 경고 0, 신규 NullReferenceException 0.
+PASS: 평지 지면 보정. C구역 최대 약 2.1cm 잔여 높이 차이는 위 D 참조.
+미검증: 전 순찰 경로에서 발 간격 정확히 0, 별도 Player 빌드,
+전체 C-1/C-2/C-3/C-5 전용 회귀 모음 및 실제 애니메이션 리타게팅.
+미실행: 적 애니메이션/권총 적용 (요청 범위 밖).
+테스트를 통과했다고 위 미검증 항목까지 PASS로 간주하지 않았다.
+
+I. 기존 시스템 충돌 여부
+관찰된 기능 충돌 없음. Assets/Scripts, Assets/Data, Assets/Scenes,
+Assets/Models/Characters/Enemy, ProjectSettings의 기존 파일 해시 변경 0개.
+증거: Logs/EnemyAppearance/protected-before.json 및 ProtectedFilesCheck.json.
+PlayerMovement, PlayerWeapon, PlayerRiflePose, PlayerRifleAnimation,
+PlayerLocomotionAnimation, 카메라/HUD/StageManager/기존 애니메이션 에셋은 수정하지 않았다.
+AI 수치 유지: 순찰 5m, 순찰 속도 1.5m/s, 시야 +/-25도,
+탐지 15m, 추적 3m/s, 공격 8m/1초/10피해, HP 100.
+사망 시 기존 EnemyAI는 enabled=false가 아니라 Dead 상태로 조기 반환하여
+행동을 중단한다. NavMeshAgent와 Collider는 비활성화된다. 이 로직을 그대로 유지했다.
+클리어/게임오버 결과에서는 기존 StageManager가 EnemyAI.enabled=false로 처리한다.
+최종 상태: Edit Mode, SampleScene, dirty=false, 모델 7개, 테스트 오브젝트 0개.
+
+J. 다음 애니메이션 단계 준비
+독립 CharacterModel 계층과 스킨 본이 준비되어 있고 Humanoid 구성 가능성은 확인됨.
+다음 단계에서 별도로 Humanoid importer/Avatar 저장, Animator/Controller 구성,
+실제 클립 리타게팅과 포즈/변형 검증이 필요하다.
+이번 단계에서는 리깅 구조와 정적 외형 적용만 완료했다.

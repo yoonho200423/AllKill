@@ -1,0 +1,85 @@
+AllKill — 적 경호원 사망 애니메이션 완료 보고
+2026-12-12 (Asia/Seoul), Unity 6000.4.1f1, SampleScene / Stage 01
+
+A. 사용 클립
+HumanM@Death02 — 0.6666667초, Humanoid, 비루프 전신 사망.
+Assets/Kevin Iglesias/Human Animations/Animations/Male/Combat/HumanM@Death02.fbx
+기존 임포트 에셋만 사용. Death01(0.733초), Death02(0.667초), Death03(1.567초)를 실제 경호원에 샘플링하여 비교했다. Fall01은 반복 낙하 동작이라 제외했다.
+Death02는 뒤로 누우며 권총이 몸 옆에 남아 선택했다. 본 21개에 적용했고 원본 FBX와 임포터를 변경하지 않았다.
+자료: Logs/EnemyDeath/ClipProbe.json 및 HumanM@Death*_*.png.
+
+B. 수정·생성 파일
+생성: Assets/Scripts/EnemyDeathAnimation.cs, 해당 .meta.
+수정: Assets/Scripts/EnemyLocomotionAnimation.cs — 유효한 사망 컴포넌트가 있을 때 사망 직후 Animator를 끄지 않고 재생 권한을 넘긴다. 기존 컴포넌트가 없는 적의 Freeze 동작은 유지한다.
+수정: Assets/Prefabs/BasicRangedEnemy.prefab — 루트에 EnemyDeathAnimation 1개 및 기존 Animator/CharacterModel/Death02 참조 추가.
+검증 전용: AgentScripts/EnemyDeathClipProbe.cs, EnemyDeathVerification.cs, EnemyDeathFinalCheck.cs.
+증거·백업: Logs/EnemyDeath/*; 이 보고서. 검증 스크립트는 Assets 밖에 있으며 게임 빌드에 포함되지 않는다.
+씬, 기존 Animator Controller, 모델 장착 Transform은 수정하지 않았다.
+
+C. 사망 이벤트 연동
+기존 EnemyHealth.died UnityEvent를 구독한다. HP 계산, 사망 통지, Collider 비활성화 및 StageManager 처치 집계 코드는 그대로다.
+BeginDeath는 Started/PlayCount/시작 시각만 설정한다. 사망 이벤트 안에서 모션 평가나 대기를 하지 않아 기존 집계가 같은 피해 호출에서 완료된다.
+Started 가드로 반복 통지에서도 한 번만 재생한다. OnDisable에서 구독을 해제하고 OnDestroy에서 그래프와 임시 메시를 해제한다.
+HP 0 직후 기존 EnemyAI.Die가 예약 공격을 취소하고 NavMeshAgent, 공격, Tracer를 정지한다. 사망 연출 완료를 기다리지 않는다.
+
+D. Animator·IK 순서 및 우선순위
+기존 순서: AI Update → Animator 평가 → 이동 지면 보정 LateUpdate(100) → 피격 보정(180) → 권총 IK(220) → 발사 확정(300).
+새 사망 연출은 LateUpdate(350)에서 실행한다. 생존 중에는 최종 본 자세만 기억한다.
+사망 시 기존 Health.IsDead 조건으로 피격·반동·양손 IK가 중단되고, 수동 PlayableGraph가 전신 Death02를 평가한다. 직전 최종 자세에서 0.1초간 블렌딩한다.
+Root Motion OFF. 기존 AI 루트의 위치·회전은 변경하지 않는다. 오른손 WeaponSocket 및 권총은 그대로 유지하고 왼손 강제 파지만 해제된다.
+실제 예약 공격을 테스트용 LateUpdate(250)에서 치명타로 중단해 최종 발사(300) 전에 취소되는 것을 확인했다.
+
+E. 마지막 자세 및 지면
+클립 끝 시각을 정확히 평가한 뒤 그래프를 Stop하고 Animator speed=0/enabled=false로 고정한다.
+keepAnimatorStateOnDisable=true, writeDefaultValuesOnDisable=false. 그래프는 오브젝트 파괴 때만 해제한다.
+각 적의 실제 스킨 메시 10,596개 정점 변화와 본을 검사했다. 마지막 자세에서 2초 후 스킨 정점 이동량은 모두 0m였으며 본 위치도 유지됐다. Idle/T-pose 복귀나 시체 삭제 없음.
+사망 중 BakeMesh로 신체 최저점을 구하고, 권총은 읽기 전용 메시에서도 안전한 로컬 bounds 8개 꼭짓점으로 보수적으로 검사한다.
+CharacterModel에만 수직 오프셋을 적용한다. 검증 시 최대 보정 9.610cm, 신체 최저점 최소 지면 위 0.200cm, 권총 경계 최저점 최소 지면 위 약 8.083cm.
+권총 경계값은 실제 메시 표면보다 보수적인 경계 상자 기준이다. AI 루트와 Collider를 이동시키거나 다시 활성화하지 않았다.
+
+F. 7기 적용
+Enemy_A1, A2, B1, B2, B3, C1, C2 모두 동일 BasicRangedEnemy 프리팹을 사용하며 사망 컴포넌트 1개씩 연결됐다.
+7기 각각 사망·완료·정지 상태를 검증했고, 별도로 같은 프레임에 7기를 사망시켜 독립 재생과 복수 시체 유지도 확인했다.
+재시작 후 HP 100의 적 7기, Animator/IK/사망 컴포넌트 각 1개 및 미시작 상태가 복원된다.
+
+G. 실제 Play Mode 결과
+49 PASS / 0 FAIL (핵심 42개 + 추가 7개, Completed 표시는 집계에서 제외).
+Logs/EnemyDeath/PlayMode.txt, FinalPlayMode.txt에 개별 판정과 수치가 있다.
+검증 포함:
+- 이동 순찰, Run 추적, 실제 사격 반동, 피격 반응, 실제 소총 연사 중 사망.
+- 순찰 회전 10.90도 변화 중 사망 및 7기 동시 사망.
+- 실제 PlayerWeapon 5Hz 10발로 HP 100→0, 사망 1회.
+- 사망 즉시 AI/Agent/Collider/공격 중단, 반동·피격·IK의 사망 자세 덮어쓰기 없음.
+- 같은 프레임 예약 사격 취소, 시체 재사격에서 추가 피해·히트 마커·사망 없음.
+- 사망 즉시 처치 집계, 다음 렌더의 HUD 00 / 07, 전멸 목표 변경.
+- 실제 Goal Trigger 진입 STAGE CLEAR, 시체 7기 유지.
+- GAME OVER 도중 사망 연출 완료 및 2초 후 Tracer 잔류 0개.
+- CLEAR 및 GAME OVER 뒤 재시작 7기 복원, 첫 사망 1회, 중복 컴포넌트 없음.
+- 생존 적 3회 사격 피해 합계 30, 실제 간격 1.0017598 / 1.0030021초, 발사 원점·Tracer 오차 0cm.
+공격 간격은 기존의 '현재 프레임 시각 + 1초' 정책이어서 실제 실행 간격에는 프레임 단위 지연이 있다. 기존 코드를 변경하지 않았다.
+- Missing Script 및 사망/피격/반동/이동 애셋 참조 누락 없음.
+- 최종 Console 오류 0 / 경고 0, 신규 NullReferenceException 0.
+실제 Play Mode Camera.Render 및 Game View 캡처를 보고 중간 변형과 최종 신체·권총 자세를 확인했다. Animator 상태 값만으로 판정하지 않았다.
+
+수정·재검증 기록:
+초기 재시작에서 비가독 권총 메시의 vertices 접근 오류가 발생했다. 메시 bounds를 사용하도록 수정하고 새 세션에서 전체 핵심 검증과 재시작을 재통과했다.
+검증 도구에서 AI를 비활성화하면 기존 Die 구독도 해제되므로, 사망 조건은 AI를 활성화한 실제 동작 조건으로 수정했다.
+추가 사격 검사에서는 명시적 피격 인식으로 사격 조건을 구성했고, 실제 실행 간격 검사에 기존 프레임 지연을 반영했다. 실패 기록도 Initial*.txt/json 및 IntervalCheckBeforeTolerance.txt에 보존했다.
+
+미검증:
+독립 실행 빌드, 모든 벽·경사·계단 조합에서의 시체 접촉 품질, 장시간 시체 누적 성능. 이번에는 Play Mode의 변경 관련 조건만 검증했다.
+
+H. 기존 시스템 보호
+작업 전후 해시 비교에서 기존 파일 변경은 EnemyLocomotionAnimation.cs와 BasicRangedEnemy.prefab 두 개뿐이다.
+EnemyHealth, EnemyAI, EnemyShotAfterPose, EnemyPistolPose, 피격·반동 코드, StageManager/HUD, 플레이어 시스템, Stats, 기존 애니메이션/모델/씬/ProjectSettings는 그대로다.
+순찰 5m, 시야각 ±25도, 탐지 15m, 순찰 1.5m/s, 추적 3m/s, 공격 8m/1초/10, HP 100 유지.
+프리팹 변경도 새 컴포넌트와 참조 추가만 확인했다. 총구·권총 장착 Transform 변경 없음.
+관찰한 변경 관련 검증에서 기존 시스템 충돌 없음. 기존 C-1 문제는 수정하거나 새로 PASS 처리하지 않았다.
+최종 Play Mode 종료. SampleScene dirty=false, 원래 적 7기, 임시 검증 GameObject 0개.
+
+I. 남은 시각적 제약
+같은 후방 사망 클립을 사용하므로 모든 적의 최종 자세가 동일하다. 방향별 사망이나 물리 반응은 없다.
+본 21개 리그의 기존 손·의복 스키닝 품질을 유지한다. 정밀 손가락 모션은 추가하지 않았다.
+지면 보정은 적 루트 아래 지면 높이를 기준으로 하므로 벽 옆, 단차, 복잡한 경사에서 시체 전체의 환경 접촉을 보장하지 않는다. 래그돌/환경 충돌은 이번 범위 밖이다.
+검사한 평지에서는 심한 신체 뒤틀림, 권총 분리·바닥 관통, 종료 후 자세 복귀를 발견하지 못했다.
+대표 증거: Logs/EnemyDeath/Patrol_fall.png, RifleBurst_final.png, GameView_Corpse.png, FinalAudit.json.
