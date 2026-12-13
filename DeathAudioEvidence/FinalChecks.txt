@@ -1,0 +1,6 @@
+PASS Full body impact PCM peak=0.2706294, rms=0.0257969670090365
+PASS Same-frame death overrides goal 
+PASS Seven bodies and player voice survive GameOver 
+PASS StageClear preserves seven death voices and impacts 
+PASS StageClear voices end naturally 
+PASS DONE 

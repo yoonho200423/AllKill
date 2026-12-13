@@ -1,0 +1,5 @@
+enemy_single_voice,sourcePeak=0.5929075,sourceRms=0.0581866911800576,mixInPeak=0.5952145,mixOutPeak=0.5952145,mixInRms=0.0809500654327332,mixOutRms=0.080949993801101,minGain=1,overCeiling=0,overOne=0
+enemy_body_tail,sourcePeak=0.001215363,sourceRms=0.000494262443483271,mixInPeak=0.5952145,mixOutPeak=0.5952145,mixInRms=0.0660962282399175,mixOutRms=0.0660962282395331,minGain=1,overCeiling=0,overOne=0
+seven_simultaneous_deaths,sourcePeak=0.89,sourceRms=0.0807951389403327,mixInPeak=3.580133,mixOutPeak=0.89,mixInRms=0.355742975753613,mixOutRms=0.129486956036533,minGain=0.2485941,overCeiling=0,overOne=0
+player_death,sourcePeak=0.4879488,sourceRms=0.10536670997807,mixInPeak=0.4874304,mixOutPeak=0.4874304,mixInRms=0.114728180060161,mixOutRms=0.114583854109865,minGain=1,overCeiling=0,overOne=0
+seven_deaths_plus_rifle_5Hz_pistols_and_lethal_hits,sourcePeak=0.89,sourceRms=0.0906728396089173,mixInPeak=3.610959,mixOutPeak=0.89,mixInRms=0.354013570824987,mixOutRms=0.138727534410573,minGain=0.2464719,overCeiling=0,overOne=0

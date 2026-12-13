@@ -1,0 +1,19 @@
+PASS Below threshold bit-identical apart from lookahead 44100Hz 1ch
+PASS Abrupt peak/noise ceiling 44100Hz 1ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 44100Hz 2ch
+PASS Abrupt peak/noise ceiling 44100Hz 2ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 44100Hz 8ch
+PASS Abrupt peak/noise ceiling 44100Hz 8ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 48000Hz 1ch
+PASS Abrupt peak/noise ceiling 48000Hz 1ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 48000Hz 2ch
+PASS Abrupt peak/noise ceiling 48000Hz 2ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 48000Hz 8ch
+PASS Abrupt peak/noise ceiling 48000Hz 8ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 96000Hz 1ch
+PASS Abrupt peak/noise ceiling 96000Hz 1ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 96000Hz 2ch
+PASS Abrupt peak/noise ceiling 96000Hz 2ch peak=0.89 over=0
+PASS Below threshold bit-identical apart from lookahead 96000Hz 8ch
+PASS Abrupt peak/noise ceiling 96000Hz 8ch peak=0.89 over=0
+PASS Sustained overloaded sine remains curved, no flat clipped samples; plateaus=0 peak=0.89

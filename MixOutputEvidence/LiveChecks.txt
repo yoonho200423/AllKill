@@ -1,0 +1,30 @@
+PASS Actual foot requests False True 
+PASS Actual foot requests True True 
+PASS 5Hz shot and audio requests True shots=6
+PASS Rifle tail remains playing True 
+PASS One real damage one sound each True 
+PASS Seven moving foot requests True 
+PASS Seven actual discharge and hit requests True 
+PASS actual_player_walk final sample safety 
+PASS Actual foot requests False False 
+PASS actual_player_run final sample safety 
+PASS Actual foot requests True False 
+PASS 5Hz shot and audio requests False shots=6
+PASS Rifle tail remains playing False 
+PASS actual_rifle_5Hz final sample safety 
+PASS actual_player_and_enemy_hit final sample safety 
+PASS One real damage one sound each False 
+PASS actual_seven_enemy_move final sample safety 
+PASS Seven moving foot requests False 
+PASS actual_seven_pistols_and_hits final sample safety 
+PASS Seven actual discharge and hit requests False 
+PASS actual_combat_with_player_steps final sample safety 
+PASS Actual pistol one second interval times=254.864951906179,255.867025403912
+PASS Rifle real damage ten per hit no missing audio hits=4
+PASS Lethal impact and dead footsteps 
+PASS Reload 2 seconds four cues 
+PASS Gameplay stats unchanged 
+PASS Game over and footstep stop 
+PASS Restart single limiter and listener 
+PASS Stage clear stops footsteps 
+PASS DONE 

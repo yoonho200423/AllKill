@@ -1,0 +1,2 @@
+PASS Temporary final listener gain .25 mixed output peak=0.6122689, hits=7
+PASS Restored listener 

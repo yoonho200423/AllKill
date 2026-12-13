@@ -1,0 +1,23 @@
+PASS One active listener at player 
+PASS Full magazine reload rejected 
+PASS Top single exactly one audio and flash 
+PASS Rendered rifle PCM nonzero peak=0.36142
+PASS 5Hz burst audio equals shots and flashes shots=6
+PASS Shot tail overlaps instead of restarting/cutting 
+PASS Shot tail ends 
+PASS Reload starts once and animation active 
+PASS Repeated reload rejected 
+PASS Reload blocks shots 
+PASS Four synchronized reload cues once 0.1006458,0.3503339,0.6006015,0.7502875
+PASS Reload two seconds completes with natural tail 
+PASS Rendered reload PCM nonzero peak=0.1571548
+PASS Empty magazine no new audio ammo=0, allowed=True, focused=True
+PASS Moving shot audio 
+PASS Shoulder 2D audio 
+PASS Same shot frame and muzzle unchanged errorCm=0
+PASS Rifle configuration preserved 
+PASS Death cancels reload and blocks firing 
+PASS Restart first shot one subscription 
+PASS Restart reload cues restored 
+PASS Stage clear blocks and clears audio 
+PASS DONE 

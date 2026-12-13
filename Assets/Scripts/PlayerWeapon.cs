@@ -30,6 +30,8 @@ public sealed class PlayerWeapon : MonoBehaviour
     {
         public Vector3 origin, direction, end;
         public Collider collider;
+        public Vector3 normal;
+        public bool hasSurfaceHit, damageApplied;
         public double scheduledTime;
     }
     public int Ammo { get; private set; }
@@ -50,14 +52,8 @@ public sealed class PlayerWeapon : MonoBehaviour
     private float activeReloadDuration;
     public float ReloadRemainingFraction => IsReloading && activeReloadDuration > 0
         ? Mathf.Clamp01((float)((reloadEnd - Time.timeAsDouble) / activeReloadDuration)) : 0;
-    private Light flash;
-    private float flashEnd;
     private readonly RaycastHit[] castHits = new RaycastHit[32];
     private readonly Collider[] muzzleOverlaps = new Collider[16];
-    private readonly GameObject[] impactPool = new GameObject[16];
-    private readonly float[] impactExpiry = new float[16];
-    private int nextImpact;
-    private Transform impactRoot;
     private Vector3 lastPlanarAim = Vector3.forward;
 
     private void Awake()
@@ -96,7 +92,6 @@ public sealed class PlayerWeapon : MonoBehaviour
             reloadCompleted.Invoke();
             if (debugLogging) Debug.Log($"[Reload] complete: {Ammo}", this);
         }
-        if (flash != null && Time.time >= flashEnd) flash.enabled = false;
         if (!rig.GameplayInputAllowed)
         {
             nextShotTime = Math.Max(nextShotTime, now);
@@ -285,6 +280,8 @@ public sealed class PlayerWeapon : MonoBehaviour
         direction = ApplySpread(direction.normalized, CurrentSpread());
         var end = origin + direction * stats.range;
         Collider collider = null;
+        var normal = Vector3.zero;
+        bool hasSurfaceHit = false;
         // If the barrel is inside geometry, do not allow a ray to start past it.
         var overlapCount = Physics.OverlapSphereNonAlloc(origin, stats.muzzleClearanceRadius, muzzleOverlaps, stats.hitMask, QueryTriggerInteraction.Ignore);
         for (var i = 0; i < overlapCount; i++)
@@ -297,12 +294,14 @@ public sealed class PlayerWeapon : MonoBehaviour
         var anchor = transform.position + Vector3.up * stats.aimPlaneHeight;
         var toMuzzle = origin - anchor;
         if (collider == null && Cast(anchor, toMuzzle.normalized, toMuzzle.magnitude, out var obstruction))
-        { collider = obstruction.collider; end = obstruction.point; }
+        { collider = obstruction.collider; end = obstruction.point; normal = obstruction.normal; hasSurfaceHit = true; }
         if (collider == null && Cast(origin, direction, stats.range, out var hit))
-        { collider = hit.collider; end = hit.point; }
+        { collider = hit.collider; end = hit.point; normal = hit.normal; hasSurfaceHit = true; }
 
         Ammo--; TotalShots++;
-        LastShot = new ShotRecord { origin = origin, direction = direction, end = end, collider = collider, scheduledTime = scheduledTime };
+        var record = new ShotRecord { origin = origin, direction = direction, end = end, collider = collider,
+            normal = normal, hasSurfaceHit = hasSurfaceHit, scheduledTime = scheduledTime };
+        LastShot = record;
         if (collider != null)
         {
             var damageable = collider.GetComponentInParent<IDamageable>();
@@ -313,11 +312,13 @@ public sealed class PlayerWeapon : MonoBehaviour
             else
                 damageable?.TakeDamage(stats.damage, end, direction);
             if (enemy != null && healthBefore > 0 && enemy.CurrentHealth < healthBefore)
+            {
+                record.damageApplied = true;
                 EnemyHitConfirmed?.Invoke(enemy.IsDead);
-            ShowImpact(end);
+            }
             if (debugLogging) Debug.Log($"[Hit] {collider.name} at {end}; damageable={damageable != null}", collider);
         }
-        ShowMuzzleFlash();
+        LastShot = record;
         Debug.DrawLine(origin, end, collider != null ? Color.red : Color.yellow, .25f);
         if (debugLogging) Debug.Log($"[Shot] {TotalShots}, ammo={Ammo}, scheduled={scheduledTime:F3}", this);
         ShotFired?.Invoke(LastShot);
@@ -343,35 +344,6 @@ public sealed class PlayerWeapon : MonoBehaviour
         var bitangent = Vector3.Cross(forward, tangent);
         return (forward * cosTheta + tangent * (Mathf.Cos(phi) * sinTheta) + bitangent * (Mathf.Sin(phi) * sinTheta)).normalized;
     }
-    private void ShowMuzzleFlash()
-    {
-        if (stats.muzzleFlashTime <= 0) return;
-        if (flash == null)
-        {
-            var go = new GameObject("MuzzleFlash (runtime)"); go.transform.SetParent(muzzle, false);
-            flash = go.AddComponent<Light>(); flash.color = new Color(1,.65f,.15f); flash.range = 2; flash.intensity = 3;
-        }
-        flash.enabled = true; flashEnd = Time.time + stats.muzzleFlashTime;
-    }
-    private void ShowImpact(Vector3 position)
-    {
-        if (stats.impactLifetime <= 0 || stats.impactSize <= 0) return;
-        var slot = nextImpact++ % impactPool.Length;
-        var marker = impactPool[slot];
-        if (marker == null)
-        {
-            marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            marker.name = "HitEffect (pooled)";
-            if (impactRoot == null) impactRoot = new GameObject("Weapon impacts (runtime)").transform;
-            marker.transform.SetParent(impactRoot, true);
-            var collision = marker.GetComponent<Collider>(); collision.enabled = false; Destroy(collision);
-            impactPool[slot] = marker;
-        }
-        marker.transform.position = position;
-        marker.transform.localScale = Vector3.one * stats.impactSize;
-        marker.SetActive(true);
-        impactExpiry[slot] = Time.time + stats.impactLifetime;
-    }
     private void SetFiring(bool value)
     {
         if (IsFiring == value) return;
@@ -383,13 +355,6 @@ public sealed class PlayerWeapon : MonoBehaviour
     {
         ClearIntent(); wasHeld = held = pressed = false; IsReloading = false;
         nextShotTime = Time.timeAsDouble; semiShotPending = false;
-        if (flash != null) flash.enabled = false;
-    }
-    private void OnDestroy() { if (impactRoot != null) Destroy(impactRoot.gameObject); }
-    private void FixedUpdate()
-    {
-        for (var i = 0; i < impactPool.Length; i++)
-            if (impactPool[i] != null && impactPool[i].activeSelf && Time.time >= impactExpiry[i]) impactPool[i].SetActive(false);
     }
     private void OnGUI()
     {

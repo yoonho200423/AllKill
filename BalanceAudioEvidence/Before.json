@@ -1,0 +1,20 @@
+{
+  "rifleVolume": 0.8,
+  "rifleGain": 0.5,
+  "reloadVolume": 0.7,
+  "reloadGain": 0.5,
+  "pistolVolume": 0.6,
+  "pistolGain": 0.09,
+  "pistolMin": 3.0,
+  "pistolMax": 25.0,
+  "pistolRolloff": "Linear",
+  "playerHitVolume": 0.75,
+  "enemyHitVolume": 0.65,
+  "hitGain": 0.1,
+  "wallVolume": 0.45,
+  "floorVolume": 0.4,
+  "surfaceGain": 0.1,
+  "sourceMixers": [
+    "none"
+  ]
+}

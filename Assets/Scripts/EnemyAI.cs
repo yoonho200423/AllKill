@@ -27,6 +27,8 @@ public sealed class EnemyAI : MonoBehaviour
     public event Action<double> ShotFired;
     // Unlike ShotFired (which also records blocked attempts), this is a discharged shot.
     public event Action<double> ShotDischarged;
+    public event Action<double> FinishingShotDischarged;
+    public PlayerWeapon.ShotRecord LastShot { get; private set; }
     public event Action AttackStopped;
     public EnemyStats Stats => health != null ? health.stats : GetComponent<EnemyHealth>().stats;
     private EnemyHealth health;
@@ -475,6 +477,9 @@ public sealed class EnemyAI : MonoBehaviour
         var origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * 1.2f;
         var direction = (Target.AimPosition - origin).normalized;
         var end = origin + direction * Stats.attackRange;
+        var record = new PlayerWeapon.ShotRecord { origin = origin, direction = direction, scheduledTime = Time.timeAsDouble };
+        var targetHealthBefore = Target.CurrentHealth;
+        var shotTarget = Target;
         // Both gates are conservative: moving the barrel must not open formerly safe cover.
         // A blocked body-to-barrel path is not a backwards shot from the barrel to the body.
         bool aligned = legacyMuzzle != null && legacyMuzzle != muzzle;
@@ -491,16 +496,27 @@ public sealed class EnemyAI : MonoBehaviour
         else if (Cast(origin, direction, Stats.attackRange, out var hit))
         {
             end = hit.point;
+            record.collider = hit.collider;
+            record.normal = hit.normal;
+            record.hasSurfaceHit = true;
             if (hit.collider.GetComponentInParent<PlayerHealth>() == Target)
                 Target.TakeDamage(Stats.attackDamage, hit.point, direction);
         }
+        record.end = end;
+        record.damageApplied = shotTarget.CurrentHealth < targetHealthBefore;
+        LastShot = record;
         TotalShots++;
         Debug.DrawRay(origin, end - origin, Color.red, .15f);
         // Lethal damage can synchronously disable this AI via StageManager.
         if (isActiveAndEnabled && tracer != null) { tracer.SetPosition(0, origin); tracer.SetPosition(1, end); tracer.enabled = !blocked && (end - origin).sqrMagnitude > .00000001f; tracerEnd = Time.time + .06f; }
         attackPerformed.Invoke();
         ShotFired?.Invoke(Time.timeAsDouble);
-        if (!blocked && isActiveAndEnabled && !health.IsDead) ShotDischarged?.Invoke(Time.timeAsDouble);
+        if (!blocked && !health.IsDead)
+        {
+            if (isActiveAndEnabled) ShotDischarged?.Invoke(Time.timeAsDouble);
+            // A killing shot ends the stage and disables this AI first; presentation still needs it.
+            else if (record.damageApplied && shotTarget.IsDead) FinishingShotDischarged?.Invoke(Time.timeAsDouble);
+        }
     }
     private void StopMoving()
     {

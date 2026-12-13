@@ -1,0 +1,4 @@
+PASS Actual carved unreachable path settles silent path=PathPartial, displacement=0
+PASS Restart all seven enemy footsteps 7,6,7,4,6,6,6
+PASS Restart eight unique footstep sources 
+PASS DONE 

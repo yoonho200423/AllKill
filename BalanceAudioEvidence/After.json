@@ -1,0 +1,23 @@
+{
+  "scriptCount": 65,
+  "changed": [
+    "DamageImpactAudio.cs",
+    "EnemyWeaponAudio.cs",
+    "ImpactAudioPool.cs",
+    "PlayerWeaponAudio.cs"
+  ],
+  "rifleVolume": 0.6,
+  "rifleGain": 0.5,
+  "pistolVolume": 0.75,
+  "pistolGain": 0.09,
+  "reloadVolume": 0.7,
+  "playerHitVolume": 0.75,
+  "playerHitGain": 0.4,
+  "enemyHitVolume": 0.65,
+  "enemyHitGain": 0.4,
+  "wallVolume": 0.45,
+  "floorVolume": 0.4,
+  "surfaceGain": 0.1,
+  "sceneDirty": false,
+  "listeners": 1
+}

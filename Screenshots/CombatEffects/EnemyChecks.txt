@@ -1,0 +1,9 @@
+PASS Real AI interval 1 second interval=1.00110080073695
+PASS Enemy authoritative wall impact surface=1, collider=Visual-ray cover temporary
+PASS Blocked pistol no flash or fake hit 
+PASS Dead enemy cannot flash 
+PASS Seven enemies real volley shots=7, peak same frame=7
+PASS All volley origins zero cm 
+PASS Game over stops future shots and tracer 
+PASS Restart enemy firing resumes once 
+PASS DONE 

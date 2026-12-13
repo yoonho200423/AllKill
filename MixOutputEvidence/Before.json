@@ -1,0 +1,132 @@
+{
+  "rifleVolume": 0.6,
+  "rifleGain": 0.5,
+  "pistolVolume": 0.75,
+  "pistolGain": 0.09,
+  "playerHitVolume": 0.75,
+  "playerHitGain": 0.905994952,
+  "enemyHitVolume": 0.65,
+  "enemyHitGain": 1.4433732,
+  "playerFoot": 0.45,
+  "enemyFoot": 0.35,
+  "reloadVolume": 0.7,
+  "wallVolume": 0.45,
+  "floorVolume": 0.4,
+  "mixGain": 0.1,
+  "voiceCapacity": 64,
+  "sources": [
+    {
+      "name": "Pistol Shot Audio",
+      "volume": 0.75,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.35,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Pistol Shot Audio",
+      "volume": 0.75,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.35,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Pistol Shot Audio",
+      "volume": 0.75,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Pistol Shot Audio",
+      "volume": 0.75,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.35,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Pistol Shot Audio",
+      "volume": 0.75,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Rifle Shot Audio",
+      "volume": 0.6,
+      "spatialBlend": 0.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Rifle Reload Audio",
+      "volume": 0.7,
+      "spatialBlend": 0.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Pistol Shot Audio",
+      "volume": 0.75,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.35,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.35,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.45,
+      "spatialBlend": 0.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.35,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Footstep Audio",
+      "volume": 0.35,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    },
+    {
+      "name": "Pistol Shot Audio",
+      "volume": 0.75,
+      "spatialBlend": 1.0,
+      "mixer": "none"
+    }
+  ],
+  "listeners": [
+    "Gameplay Audio Listener"
+  ],
+  "listenerGain": 1.0,
+  "config": {
+    "speakerMode": 2,
+    "dspBufferSize": 1024,
+    "sampleRate": 48000,
+    "numRealVoices": 32,
+    "numVirtualVoices": 512
+  }
+}

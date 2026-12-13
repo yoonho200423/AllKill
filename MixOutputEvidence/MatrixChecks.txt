@@ -1,0 +1,17 @@
+﻿PASS rifle_single
+PASS rifle_5Hz
+PASS pistol_single
+PASS pistol_seven
+PASS player_hit
+PASS enemy_hit
+PASS player_walk
+PASS player_run
+PASS enemy_seven_move
+PASS rifle_enemy_hit
+PASS rifle_5Hz_enemy_hits
+PASS rifle_pistol_seven
+PASS pistol_seven_player_hits
+PASS player_walk_rifle_5Hz
+PASS enemy_move_pistol_seven
+PASS rifle_pistol_seven_hits
+PASS rifle_pistol_seven_hits_steps

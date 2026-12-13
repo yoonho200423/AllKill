@@ -1,0 +1,33 @@
+PASS Rifle actual single A/B output 0.75x before=0.3612009, after=0.271065
+PASS Rifle requested volume and existing gain 
+PASS 5Hz events and muzzle FX unchanged 
+PASS Rifle tails not cut 
+PASS Reload unchanged four cues and volume peak=0.1571548
+PASS Pistol single approved event 0.6 
+PASS Pistol single approved event 0.75 
+PASS Pistol A/B output 1.25x 0.06135254,0.0774295
+PASS Pistol gain and attenuation retained 
+PASS Player real HP decrease one request 0.4 
+PASS Player real HP decrease one request 0.905995 
+PASS Player impact measured gain ratio 0.1303598,0.2952634
+PASS Enemy real HP decrease one request 0.4 
+PASS Enemy real HP decrease one request 1.443373 
+PASS Enemy impact measured gain ratio 0.2067347,0.7459884
+PASS Continuous actual rifle hit requests retained hits=6
+PASS Lethal enemy impact retained 
+PASS Dead enemy no new impact 
+PASS Surface volumes and default gain retained 
+PASS Wall default path output unchanged reference=0.01157272, default=0.01157272
+PASS Floor default path output unchanged reference=0.008236008, default=0.008236008
+PASS Rifle single plus enemy impact mix peak=0.5969288, hits=1
+PASS Rifle 5Hz plus enemy impacts mix peak=0.6027758, hits=6
+PASS Pistols plus player impacts mix count=1 peak=0.2952634, hits=1
+FAIL Pistols plus player impacts mix count=7 peak=1, hits=7
+PASS Seven actual pistols alone no saturation peak=0.520034
+PASS Blocked muzzle remains silent 
+PASS Pistol distance attenuation retained 0.08610655,0.05088115,0.003913934,0
+FAIL Mixed requested balance saturation check peak=1, player hits=7
+PASS Game over blocks further impacts 
+PASS Restart preserves chosen settings 
+PASS Restart impact once 
+PASS DONE 

@@ -1,0 +1,8 @@
+PASS Enemy real wall ray yields one surface sound 
+PASS Enemy wall sound matches particle and hit point 
+PASS Authored boundary wall classification collider=WestBoundary
+PASS Seven nearby enemy hits output PCM without clipping peak=0.1898835
+PASS Rifle seven pistols and player impacts mixed safely peak=0.8886505, rifle=8
+PASS No voice loss or virtualization in supported stress peak impact voices=7
+PASS New 3D distance attenuation 0.01636435,0.009091308,0.0009091308,0
+PASS DONE 

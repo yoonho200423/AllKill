@@ -1,0 +1,3 @@
+PASS Embedded rifle muzzle preserves ammo/flash policy
+PASS GAME OVER held rifle input suppressed
+PASS STAGE CLEAR held rifle input suppressed

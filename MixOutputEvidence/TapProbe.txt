@@ -1,0 +1,1 @@
+Listener filter callbacks=61 rawPeak=1.2 rawAbove1=35960 samples=124928 GetOutputDataPeak=1 atRail=280963 sampled=835584

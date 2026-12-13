@@ -1,0 +1,4 @@
+sfx_wpn_ar_gunshot_01 rendered frame-sampled 1.5s RMS (3-trial mean)=0.0323645196181397 Peak=0.271065 Volume=0.6 Gain=0.5 SpatialBlend=0 Mixer=none Listener=1
+SFX_impactpunchbag02 rendered frame-sampled 1.5s RMS (3-trial mean)=0.0245934917897443 Peak=0.2952634 Volume=0.75 Gain=0.905995 SpatialBlend=0 Mixer=none Listener=1
+SFX_impactpunchbag03 rendered frame-sampled 1.5s RMS (3-trial mean)=0.0242801796505455 Peak=0.3730193 Volume=0.65 Gain=1.443373 SpatialBlend=0 Mixer=none Listener=1
+DONE

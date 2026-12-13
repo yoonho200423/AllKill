@@ -1,0 +1,149 @@
+Assets/NPC or Player/Effort Sounds/01. Effort Grunt (Male).wav | seconds=0.449093 | channels=2 | peak=0.6572876 | rms=0.0705314678157788
+Assets/NPC or Player/Effort Sounds/02. Effort Grunt (Male).wav | seconds=0.3971202 | channels=2 | peak=0.650177 | rms=0.0627630879030722
+Assets/NPC or Player/Effort Sounds/03. Effort Grunt (Male).wav | seconds=0.4729252 | channels=2 | peak=0.6522522 | rms=0.0999156165134456
+Assets/NPC or Player/Effort Sounds/04. Effort Grunt (Male).wav | seconds=0.7712925 | channels=2 | peak=0.6555481 | rms=0.0645265004766473
+Assets/NPC or Player/Effort Sounds/05. Effort Grunt (Male).wav | seconds=1.123447 | channels=2 | peak=0.6516418 | rms=0.100522607435564
+Assets/NPC or Player/Effort Sounds/06. Effort Grunt (Male).wav | seconds=0.6093878 | channels=2 | peak=0.6197205 | rms=0.0841378826761896
+Assets/NPC or Player/Effort Sounds/07. Effort Grunt (Male).wav | seconds=0.8303628 | channels=2 | peak=0.6486816 | rms=0.08196497368554
+Assets/NPC or Player/Effort Sounds/08. Effort Grunt (Male).wav | seconds=0.9428118 | channels=2 | peak=0.6627808 | rms=0.111034007142268
+Assets/NPC or Player/Effort Sounds/09. Effort Grunt (Male).wav | seconds=0.4315193 | channels=2 | peak=0.6578064 | rms=0.0885681865684534
+Assets/NPC or Player/Effort Sounds/10. Effort Grunt (Male).wav | seconds=0.5277778 | channels=2 | peak=0.6565552 | rms=0.0811910592229974
+Assets/NPC or Player/Effort Sounds/11. Effort Grunt (Male).wav | seconds=0.6540136 | channels=2 | peak=0.6556396 | rms=0.179779774583535
+Assets/NPC or Player/Effort Sounds/12. Effort Grunt (Male).wav | seconds=0.5184354 | channels=2 | peak=0.6640015 | rms=0.0936035358886821
+Assets/NPC or Player/Effort Sounds/13. Effort Grunt (Male).wav | seconds=0.7775283 | channels=2 | peak=0.6591187 | rms=0.073060064340537
+Assets/NPC or Player/Effort Sounds/14. Effort Grunt (Male).wav | seconds=1.089184 | channels=2 | peak=0.6499023 | rms=0.102490906311483
+Assets/NPC or Player/Effort Sounds/15. Effort Grunt (Male).wav | seconds=1.418571 | channels=2 | peak=0.6545105 | rms=0.111204184546851
+Assets/NPC or Player/Effort Sounds/16. Effort Grunt (Male).wav | seconds=0.8083447 | channels=2 | peak=0.5411682 | rms=0.0718899920656341
+Assets/NPC or Player/Effort Sounds/17. Effort Grunt (Male).wav | seconds=0.7944218 | channels=2 | peak=0.6537476 | rms=0.0766611976588176
+Assets/NPC or Player/Effort Sounds/18. Effort Grunt (Male).wav | seconds=1.037052 | channels=2 | peak=0.6531677 | rms=0.0831914569134161
+Assets/NPC or Player/Effort Sounds/19. Effort Grunt (Male).wav | seconds=1.037143 | channels=2 | peak=0.5296021 | rms=0.0869028653666756
+Assets/NPC or Player/Effort Sounds/20. Effort Grunt (Male).wav | seconds=1.123515 | channels=2 | peak=0.6584167 | rms=0.138336526034452
+Assets/NPC or Player/Effort Sounds/21. Effort Grunt (Male).wav | seconds=0.5634694 | channels=2 | peak=0.6558533 | rms=0.0774569909618763
+Assets/NPC or Player/Effort Sounds/22. Effort Grunt (Male).wav | seconds=0.387483 | channels=2 | peak=0.6150818 | rms=0.0761771851366286
+Assets/NPC or Player/Effort Sounds/23. Effort Grunt (Male).wav | seconds=0.8073696 | channels=2 | peak=0.6507874 | rms=0.0730539924363784
+Assets/NPC or Player/Effort Sounds/24. Effort Grunt (Male).wav | seconds=0.5800907 | channels=2 | peak=0.6529846 | rms=0.0569434683730547
+Assets/NPC or Player/Effort Sounds/25. Effort Grunt (Male).wav | seconds=0.4711791 | channels=2 | peak=0.6244507 | rms=0.125991986886933
+Assets/NPC or Player/Effort Sounds/26. Effort Grunt (Male).wav | seconds=0.7968254 | channels=2 | peak=0.5812073 | rms=0.0739402600562793
+Assets/NPC or Player/Effort Sounds/27. Effort Grunt (Male).wav | seconds=0.9510204 | channels=2 | peak=0.5605774 | rms=0.0657823722971315
+Assets/NPC or Player/Effort Sounds/28. Effort Grunt (Male).wav | seconds=0.4373923 | channels=2 | peak=0.6045532 | rms=0.0951762454903668
+Assets/NPC or Player/Effort Sounds/29. Effort Grunt (Male).wav | seconds=1.035215 | channels=2 | peak=0.6324158 | rms=0.188252293739237
+Assets/NPC or Player/Effort Sounds/30. Effort Grunt (Male).wav | seconds=0.6238775 | channels=2 | peak=0.6508484 | rms=0.0570398673819104
+Assets/NPC or Player/Effort Sounds/31. Effort Grunt (Male).wav | seconds=0.6173469 | channels=2 | peak=0.6805115 | rms=0.078384528446979
+Assets/NPC or Player/Effort Sounds/32. Effort Grunt (Male).wav | seconds=0.7069161 | channels=2 | peak=0.6908875 | rms=0.0932325850047219
+Assets/NPC or Player/Effort Sounds/33. Effort Grunt (Male).wav | seconds=1.011927 | channels=2 | peak=0.7269287 | rms=0.113887008961612
+Assets/NPC or Player/Effort Sounds/34. Effort Grunt (Male).wav | seconds=1.345374 | channels=2 | peak=0.6490479 | rms=0.0910281882425251
+Assets/NPC or Player/Effort Sounds/35. Effort Grunt (Male).wav | seconds=1.114331 | channels=2 | peak=0.6529846 | rms=0.11677052381547
+Assets/NPC or Player/Effort Sounds/36. Effort Grunt (Male).wav | seconds=1.03771 | channels=2 | peak=0.6762695 | rms=0.0898868501790269
+Assets/NPC or Player/Effort Sounds/37. Effort Grunt (Male).wav | seconds=0.9250113 | channels=2 | peak=0.7077026 | rms=0.0648910713685715
+Assets/NPC or Player/Effort Sounds/38. Effort Grunt (Male).wav | seconds=0.6667347 | channels=2 | peak=0.7142944 | rms=0.0754347934651466
+Assets/NPC or Player/Effort Sounds/39. Effort Grunt (Male).wav | seconds=1.021814 | channels=2 | peak=0.7018127 | rms=0.0631865317786224
+Assets/NPC or Player/Effort Sounds/40. Effort Grunt (Male).wav | seconds=1.307528 | channels=2 | peak=0.6965332 | rms=0.0635584505398464
+Assets/NPC or Player/Effort Sounds/41. Effort Grunt (Male).wav | seconds=1.060703 | channels=2 | peak=0.7150269 | rms=0.0806364310781852
+Assets/RegularImpactsSFX/ImpactBell01/SFX_impactbell01.wav | seconds=1.890499 | channels=2 | peak=0.3880615 | rms=0.0439064362154825
+Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy01.wav | seconds=5.812313 | channels=2 | peak=0.4866943 | rms=0.0372846981247475
+Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy02.wav | seconds=5.667007 | channels=2 | peak=0.4658508 | rms=0.033093321603074
+Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy03.wav | seconds=2.626168 | channels=2 | peak=0.5050049 | rms=0.0479361869917757
+Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy04.wav | seconds=5.646191 | channels=2 | peak=0.3780518 | rms=0.0777555831491136
+Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy05.wav | seconds=2.037664 | channels=2 | peak=0.3433533 | rms=0.0343587171078015
+Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy06.wav | seconds=1.313288 | channels=2 | peak=0.4830933 | rms=0.0555206957975619
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled01.wav | seconds=5.667007 | channels=2 | peak=0.4880981 | rms=0.0307552168237057
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled02.wav | seconds=5.667007 | channels=2 | peak=0.4683228 | rms=0.0415891543271223
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled03.wav | seconds=5.667007 | channels=2 | peak=0.363739 | rms=0.0683609570535064
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled04.wav | seconds=4.905261 | channels=2 | peak=0.3691101 | rms=0.038371721511356
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled05.wav | seconds=4.039546 | channels=2 | peak=0.3995056 | rms=0.0648073261176904
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled06.wav | seconds=4.87542 | channels=2 | peak=0.3370361 | rms=0.0311853386939268
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled07.wav | seconds=1.184535 | channels=2 | peak=0.1982117 | rms=0.0292066712383632
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled08.wav | seconds=1.767914 | channels=2 | peak=0.3581848 | rms=0.0277710074769506
+Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled09.wav | seconds=0.8220408 | channels=2 | peak=0.4373779 | rms=0.0542328350942422
+Assets/RegularImpactsSFX/ImpactBigReverb01/SFX_impactbigreverb01.wav | seconds=5.667007 | channels=2 | peak=0.488678 | rms=0.0402028379469496
+Assets/RegularImpactsSFX/ImpactBigReverb01/SFX_impactbigreverb02.wav | seconds=5.037778 | channels=2 | peak=0.1706238 | rms=0.0147366490732592
+Assets/RegularImpactsSFX/ImpactBigReverb01/SFX_impactbigreverb03.wav | seconds=4.730204 | channels=2 | peak=0.2162476 | rms=0.0151046429595711
+Assets/RegularImpactsSFX/ImpactBigSoft01/SFX_impactbigsoft01.wav | seconds=4.027936 | channels=2 | peak=0.3686523 | rms=0.0262833832338101
+Assets/RegularImpactsSFX/ImpactBigSoft01/SFX_impactbigsoft02.wav | seconds=2.260612 | channels=2 | peak=0.2866821 | rms=0.0194814224381572
+Assets/RegularImpactsSFX/ImpactBigSoft01/SFX_impactbigsoft03.wav | seconds=1.550227 | channels=2 | peak=0.3431091 | rms=0.0254090361575043
+Assets/RegularImpactsSFX/ImpactBottles01/SFX_impactbottles01.wav | seconds=1.542971 | channels=2 | peak=0.3938904 | rms=0.0107866141963867
+Assets/RegularImpactsSFX/ImpactBottles01/SFX_impactbottles02.wav | seconds=1.263469 | channels=2 | peak=0.2254639 | rms=0.0110071278648885
+Assets/RegularImpactsSFX/ImpactBottles01/SFX_impactbottles03.wav | seconds=1.241111 | channels=2 | peak=0.3477173 | rms=0.010526641304416
+Assets/RegularImpactsSFX/ImpactCanRaw01/SFX_impactcanraw01.wav | seconds=0.5428798 | channels=2 | peak=0.2514954 | rms=0.0212571312010736
+Assets/RegularImpactsSFX/ImpactCanRaw01/SFX_impactcanraw02.wav | seconds=0.5785941 | channels=2 | peak=0.199646 | rms=0.0187278925969315
+Assets/RegularImpactsSFX/ImpactCanRaw01/SFX_impactcanraw03.wav | seconds=0.4571429 | channels=2 | peak=0.3053894 | rms=0.0224096277203378
+Assets/RegularImpactsSFX/ImpactCinematic01/SFX_impactcinematicreverbdelay01.wav | seconds=6.360113 | channels=2 | peak=0.2806396 | rms=0.0376172593416202
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant01.wav | seconds=5.479751 | channels=2 | peak=0.3840027 | rms=0.110454352496267
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant02.wav | seconds=3.605692 | channels=2 | peak=0.3862 | rms=0.0866326641896332
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant03.wav | seconds=5.641406 | channels=2 | peak=0.3968201 | rms=0.0919947514734247
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant04.wav | seconds=2.717188 | channels=2 | peak=0.3600464 | rms=0.0484027437768601
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant05.wav | seconds=2.513537 | channels=2 | peak=0.3166199 | rms=0.0366340640021405
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant06.wav | seconds=4.299365 | channels=2 | peak=0.3791199 | rms=0.0366274647865579
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant07.wav | seconds=4.028866 | channels=2 | peak=0.3037415 | rms=0.0208627596789221
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant08.wav | seconds=4.679977 | channels=2 | peak=0.3192139 | rms=0.0301003998559035
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant09.wav | seconds=4.46839 | channels=2 | peak=0.2727356 | rms=0.0227106508045596
+Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant10.wav | seconds=3.060635 | channels=2 | peak=0.4202881 | rms=0.0169406121980808
+Assets/RegularImpactsSFX/ImpactDistantShot01/SFX_impactdistantshot01.wav | seconds=5.719025 | channels=2 | peak=0.2593994 | rms=0.0269883573533031
+Assets/RegularImpactsSFX/ImpactDistantShot01/SFX_impactdistantshot02.wav | seconds=4.088299 | channels=2 | peak=0.2481079 | rms=0.0353476917194821
+Assets/RegularImpactsSFX/ImpactDistantShot01/SFX_impactdistantshot03.wav | seconds=2.843084 | channels=2 | peak=0.2814331 | rms=0.0471720049228005
+Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry01.wav | seconds=1.048934 | channels=2 | peak=0.2546082 | rms=0.0212854428630766
+Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry02.wav | seconds=1.016168 | channels=2 | peak=0.2581787 | rms=0.0251341424065455
+Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry03.wav | seconds=1.819252 | channels=2 | peak=0.2611084 | rms=0.0180910966270223
+Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry04.wav | seconds=0.7585261 | channels=2 | peak=0.1902771 | rms=0.0141729277958911
+Assets/RegularImpactsSFX/ImpactHighEnd01/SFX_impacthighend01.wav | seconds=1.221769 | channels=2 | peak=0.302887 | rms=0.0212210914332063
+Assets/RegularImpactsSFX/ImpactHighEnd01/SFX_impacthighend02.wav | seconds=0.6043084 | channels=2 | peak=0.2727966 | rms=0.0275764843828692
+Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb01.wav | seconds=2.266281 | channels=2 | peak=0.223999 | rms=0.0158512199391972
+Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb02.wav | seconds=1.593809 | channels=2 | peak=0.127594 | rms=0.0064446878599495
+Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb03.wav | seconds=1.353832 | channels=2 | peak=0.2713318 | rms=0.00944356368919476
+Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb04.wav | seconds=0.7728118 | channels=2 | peak=0.2070618 | rms=0.0192401517335063
+Assets/RegularImpactsSFX/ImpactJar01/SFX_impactjar01.wav | seconds=0.8826304 | channels=2 | peak=0.375061 | rms=0.0166838578041589
+Assets/RegularImpactsSFX/ImpactJar01/SFX_impactjar02.wav | seconds=0.5639682 | channels=2 | peak=0.3521729 | rms=0.0242129206813243
+Assets/RegularImpactsSFX/ImpactJar01/SFX_impactjar03.wav | seconds=0.6476644 | channels=2 | peak=0.3482361 | rms=0.0368049857528378
+Assets/RegularImpactsSFX/ImpactLightRaw01/SFX_impactlightraw01.wav | seconds=0.7205896 | channels=2 | peak=0.3291931 | rms=0.0228086513204525
+Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical01.wav | seconds=0.1249887 | channels=2 | peak=0.1700134 | rms=0.0045439011149513
+Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical02.wav | seconds=0.1249887 | channels=2 | peak=0.1055298 | rms=0.00465034398026412
+Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical03.wav | seconds=0.1249887 | channels=2 | peak=0.165741 | rms=0.00685758085837268
+Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical04.wav | seconds=0.1249887 | channels=2 | peak=0.1611023 | rms=0.00789755531892688
+Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical05.wav | seconds=0.3329479 | channels=2 | peak=0.1821289 | rms=0.0041005594317278
+Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical06.wav | seconds=1.970113 | channels=2 | peak=0.2511292 | rms=0.00242466826176904
+Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal01.wav | seconds=1.460862 | channels=2 | peak=0.3816833 | rms=0.0203026863040807
+Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal02.wav | seconds=0.840703 | channels=2 | peak=0.2249451 | rms=0.0240618631706228
+Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal03.wav | seconds=1.578866 | channels=2 | peak=0.2825012 | rms=0.0112650106618888
+Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal04.wav | seconds=1.620544 | channels=2 | peak=0.2855225 | rms=0.00849031232134231
+Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal05.wav | seconds=1.970113 | channels=2 | peak=0.3854675 | rms=0.0141753396661321
+Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal06.wav | seconds=0.4697052 | channels=2 | peak=0.1696472 | rms=0.00771518488998653
+Assets/RegularImpactsSFX/ImpactPlasticRaw01/SFX_impactplasticraw01.wav | seconds=0.7609071 | channels=2 | peak=0.1985168 | rms=0.00806020530758884
+Assets/RegularImpactsSFX/ImpactPlasticRaw01/SFX_impactplasticraw02.wav | seconds=0.7593877 | channels=2 | peak=0.302002 | rms=0.0105794475829838
+Assets/RegularImpactsSFX/ImpactPlasticRaw01/SFX_impactplasticraw03.wav | seconds=0.4971429 | channels=2 | peak=0.2171021 | rms=0.00976209616546922
+Assets/RegularImpactsSFX/ImpactPot01/SFX_impactpot01.wav | seconds=1.030998 | channels=2 | peak=0.2555542 | rms=0.0314864150083695
+Assets/RegularImpactsSFX/ImpactPot01/SFX_impactpot02.wav | seconds=0.6034694 | channels=2 | peak=0.4471436 | rms=0.0336640369163413
+Assets/RegularImpactsSFX/ImpactPot01/SFX_impactpot03.wav | seconds=0.9627891 | channels=2 | peak=0.2427673 | rms=0.0243955791317974
+Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag01.wav | seconds=1.264082 | channels=2 | peak=0.3389587 | rms=0.0262333712688398
+Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag02.wav | seconds=0.9130386 | channels=2 | peak=0.4346008 | rms=0.0470090698953021
+Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag03.wav | seconds=0.6537868 | channels=2 | peak=0.3981628 | rms=0.0402349266080053
+Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag04.wav | seconds=1.129161 | channels=2 | peak=0.4211121 | rms=0.0525210915618611
+Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag05.wav | seconds=0.9871202 | channels=2 | peak=0.4905701 | rms=0.0610891097455518
+Assets/RegularImpactsSFX/ImpactRaw01/SFX_impactraw01.wav | seconds=1.376077 | channels=2 | peak=0.3464355 | rms=0.0183520429928791
+Assets/RegularImpactsSFX/ImpactRaw01/SFX_impactraw02.wav | seconds=0.8212245 | channels=2 | peak=0.1225281 | rms=0.00902052853553991
+Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro01.wav | seconds=5.667007 | channels=2 | peak=0.3948364 | rms=0.034700799758735
+Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro02.wav | seconds=1.286032 | channels=2 | peak=0.3275452 | rms=0.0233477389168495
+Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro03.wav | seconds=0.8593197 | channels=2 | peak=0.2135315 | rms=0.0138058683731443
+Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro04.wav | seconds=1.370453 | channels=2 | peak=0.32901 | rms=0.0226806081476702
+Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro05.wav | seconds=4.028866 | channels=2 | peak=0.2688904 | rms=0.0178367995338289
+Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro06.wav | seconds=1.819977 | channels=2 | peak=0.5040588 | rms=0.0414510091748563
+Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro07.wav | seconds=0.6043084 | channels=2 | peak=0.3457336 | rms=0.028464407963909
+Assets/RegularImpactsSFX/ImpactSimple01/SFX_impactsimple01.wav | seconds=0.2924943 | channels=2 | peak=0.2929688 | rms=0.0238366985866068
+Assets/RegularImpactsSFX/ImpactSimple01/SFX_impactsimple02.wav | seconds=0.2896372 | channels=2 | peak=0.2061462 | rms=0.0175522950775011
+Assets/RegularImpactsSFX/ImpactSimple01/SFX_impactsimple03.wav | seconds=0.2896372 | channels=2 | peak=0.2181702 | rms=0.0186667432173976
+Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong01.wav | seconds=1.173991 | channels=2 | peak=0.3250427 | rms=0.0354323003405355
+Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong02.wav | seconds=1.691111 | channels=2 | peak=0.3420715 | rms=0.0400525097909073
+Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong03.wav | seconds=1.129093 | channels=2 | peak=0.2013855 | rms=0.0199231214798919
+Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong04.wav | seconds=1.906757 | channels=2 | peak=0.2167969 | rms=0.0187341846208179
+Assets/RegularImpactsSFX/ImpactStrongLight01/SFX_impactstronglight01.wav | seconds=1.453084 | channels=2 | peak=0.360199 | rms=0.0302870009312164
+Assets/RegularImpactsSFX/ImpactStrongLight01/SFX_impactstronglight02.wav | seconds=1.34873 | channels=2 | peak=0.4324951 | rms=0.0226540994232308
+Assets/RegularImpactsSFX/ImpactWoodDrum01/SFX_impactwooddrum01.wav | seconds=1.071746 | channels=2 | peak=0.4103394 | rms=0.0556485348304413
+Assets/RegularImpactsSFX/ImpactWoodDrum01/SFX_impactwooddrum02.wav | seconds=1.231837 | channels=2 | peak=0.3621521 | rms=0.0422811507946221
+Assets/RegularImpactsSFX/ImpactWoodMetal01/SFX_impactwoodmetal01.wav | seconds=0.7243311 | channels=2 | peak=0.3765259 | rms=0.0460937730482271
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw01.wav | seconds=0.4253288 | channels=2 | peak=0.4124756 | rms=0.0557413630823418
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw02.wav | seconds=0.7307709 | channels=2 | peak=0.4370422 | rms=0.0371353532704704
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw03.wav | seconds=0.8367574 | channels=2 | peak=0.2539978 | rms=0.0149311211004156
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw04.wav | seconds=1.463832 | channels=2 | peak=0.1734314 | rms=0.00963818750207355
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw05.wav | seconds=1.351519 | channels=2 | peak=0.2322998 | rms=0.0108387571917796
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw06.wav | seconds=0.4817007 | channels=2 | peak=0.210907 | rms=0.00930168072431881
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw07.wav | seconds=0.5462812 | channels=2 | peak=0.2413025 | rms=0.0109205584871309
+Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw08.wav | seconds=0.5221542 | channels=2 | peak=0.2214966 | rms=0.0106357638964883

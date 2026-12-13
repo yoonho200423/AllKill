@@ -1,0 +1,7 @@
+PASS Sustained footsteps False True steps=10
+PASS Sustained footsteps True True steps=11
+PASS actual_walk_open_lane final sample safety 
+PASS Sustained footsteps False False steps=10
+PASS actual_run_open_lane final sample safety 
+PASS Sustained footsteps True False steps=12
+PASS DONE 

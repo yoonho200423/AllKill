@@ -1,0 +1,31 @@
+PASS Enemy death voice once same frame as animation start 
+PASS AI dead and colliders immediate 
+PASS No body sound before measured contact 
+PASS Additional damage no duplicate voice 
+PASS One measured body contact request delay=0.207540199829921, torsoY=0.002, independentContactDeltaMs=5.32810374149051
+PASS Impact not before body contact and spatial point pointError=0
+PASS Voice continues after AI stop and frozen corpse 
+PASS Body impact tail survives animator shutdown 
+PASS enemy_single_voice output ceiling 
+PASS Enemy voice PCM exists 
+PASS enemy_body_tail output ceiling 
+PASS Body tail PCM exists 
+PASS Corpse no repeats and sounds naturally end 
+PASS Cancelled animation no false body sound 
+PASS Seven deaths each one voice and one body impact 
+PASS Seven kills open goal 
+PASS seven_simultaneous_deaths output ceiling 
+PASS Seven corpses remain with pistol attachment 
+PASS Enemy death 3D attenuation 0.6006361,0.3336867,0.03336867,0
+PASS Player real death one voice in GameOver 
+PASS Player voice continues in GameOver no duplicates 
+PASS player_death output ceiling 
+PASS Restart removes old voice and resets counts 
+PASS Player redeath after restart 
+PASS Enemy redeath after restart 
+PASS seven_deaths_plus_rifle_5Hz_pistols_and_lethal_hits output ceiling 
+FAIL Mixed deaths no virtualized death voices or missing requests virtual=1
+PASS Death stops footsteps 
+PASS Limiter and original balance unchanged 
+PASS Single listener and limiter 
+PASS DONE 

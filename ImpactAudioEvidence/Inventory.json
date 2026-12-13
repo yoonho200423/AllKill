@@ -1,0 +1,974 @@
+[
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBell01/SFX_impactbell01.wav",
+    "length": 1.89049888,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.388061523,
+    "rms": 0.043906436215482493,
+    "lastAbove01": 0.68071428571428572
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy01.wav",
+    "length": 5.812313,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.486694336,
+    "rms": 0.037284698124747481,
+    "lastAbove01": 2.9279705215419503
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy02.wav",
+    "length": 5.667007,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.46585083,
+    "rms": 0.033093321603073961,
+    "lastAbove01": 2.7686961451247165
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy03.wav",
+    "length": 2.62616777,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.5050049,
+    "rms": 0.047936186991775737,
+    "lastAbove01": 1.0856575963718822
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy04.wav",
+    "length": 5.64619064,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.378051758,
+    "rms": 0.077755583149113558,
+    "lastAbove01": 2.8718480725623583
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy05.wav",
+    "length": 2.03766441,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.343353271,
+    "rms": 0.03435871710780148,
+    "lastAbove01": 0.80021541950113384
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigHeavy01/SFX_impactbigheavy06.wav",
+    "length": 1.313288,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.483093262,
+    "rms": 0.0555206957975619,
+    "lastAbove01": 0.71477324263038544
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled01.wav",
+    "length": 5.667007,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.488098145,
+    "rms": 0.030755216823705748,
+    "lastAbove01": 2.7826643990929707
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled02.wav",
+    "length": 5.667007,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.468322754,
+    "rms": 0.041589154327122277,
+    "lastAbove01": 3.0255328798185941
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled03.wav",
+    "length": 5.667007,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.363739,
+    "rms": 0.06836095705350638,
+    "lastAbove01": 2.1188548752834468
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled04.wav",
+    "length": 4.90526056,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.3691101,
+    "rms": 0.038371721511356004,
+    "lastAbove01": 1.6913945578231293
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled05.wav",
+    "length": 4.03954649,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.399505615,
+    "rms": 0.06480732611769037,
+    "lastAbove01": 1.9511904761904761
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled06.wav",
+    "length": 4.87541962,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.337036133,
+    "rms": 0.031185338693926826,
+    "lastAbove01": 1.8863605442176872
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled07.wav",
+    "length": 1.18453515,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.19821167,
+    "rms": 0.029206671238363204,
+    "lastAbove01": 0.6214852607709751
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled08.wav",
+    "length": 1.76791382,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.3581848,
+    "rms": 0.027771007476950577,
+    "lastAbove01": 0.77001133786848075
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigMuffled01/SFX_impactbigmuffled09.wav",
+    "length": 0.8220408,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.43737793,
+    "rms": 0.054232835094242163,
+    "lastAbove01": 0.53438775510204084
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigReverb01/SFX_impactbigreverb01.wav",
+    "length": 5.667007,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.488677979,
+    "rms": 0.040202837946949628,
+    "lastAbove01": 2.7688321995464853
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigReverb01/SFX_impactbigreverb02.wav",
+    "length": 5.037778,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.170623779,
+    "rms": 0.014736649073259231,
+    "lastAbove01": 2.085952380952381
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigReverb01/SFX_impactbigreverb03.wav",
+    "length": 4.730204,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.216247559,
+    "rms": 0.01510464295957112,
+    "lastAbove01": 2.2489795918367346
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigSoft01/SFX_impactbigsoft01.wav",
+    "length": 4.02793646,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.368652344,
+    "rms": 0.026283383233810111,
+    "lastAbove01": 0.71138321995464848
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigSoft01/SFX_impactbigsoft02.wav",
+    "length": 2.26061225,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.286682129,
+    "rms": 0.0194814224381572,
+    "lastAbove01": 0.33772108843537413
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBigSoft01/SFX_impactbigsoft03.wav",
+    "length": 1.55022681,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.343109131,
+    "rms": 0.02540903615750429,
+    "lastAbove01": 0.30670068027210884
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBottles01/SFX_impactbottles01.wav",
+    "length": 1.54297054,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.393890381,
+    "rms": 0.01078661419638673,
+    "lastAbove01": 0.15468253968253967
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBottles01/SFX_impactbottles02.wav",
+    "length": 1.26346934,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.225463867,
+    "rms": 0.011007127864888505,
+    "lastAbove01": 0.19670068027210885
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactBottles01/SFX_impactbottles03.wav",
+    "length": 1.24111116,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.3477173,
+    "rms": 0.010526641304415952,
+    "lastAbove01": 0.18794784580498866
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactCanRaw01/SFX_impactcanraw01.wav",
+    "length": 0.5428798,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.251495361,
+    "rms": 0.021257131201073597,
+    "lastAbove01": 0.12561224489795919
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactCanRaw01/SFX_impactcanraw02.wav",
+    "length": 0.5785941,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.199646,
+    "rms": 0.018727892596931535,
+    "lastAbove01": 0.084501133786848079
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactCanRaw01/SFX_impactcanraw03.wav",
+    "length": 0.45714286,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.3053894,
+    "rms": 0.02240962772033777,
+    "lastAbove01": 0.1004421768707483
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactCinematic01/SFX_impactcinematicreverbdelay01.wav",
+    "length": 6.360113,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.280639648,
+    "rms": 0.037617259341620246,
+    "lastAbove01": 3.458639455782313
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant01.wav",
+    "length": 5.47975063,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.3840027,
+    "rms": 0.11045435249626663,
+    "lastAbove01": 3.4552267573696147
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant02.wav",
+    "length": 3.60569167,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.386199951,
+    "rms": 0.0866326641896332,
+    "lastAbove01": 2.1078684807256236
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant03.wav",
+    "length": 5.641406,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.396820068,
+    "rms": 0.0919947514734247,
+    "lastAbove01": 3.6121428571428571
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant04.wav",
+    "length": 2.71718812,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.3600464,
+    "rms": 0.048402743776860137,
+    "lastAbove01": 1.6466893424036282
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant05.wav",
+    "length": 2.51353741,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.316619873,
+    "rms": 0.0366340640021405,
+    "lastAbove01": 1.4173922902494331
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant06.wav",
+    "length": 4.299365,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.379119873,
+    "rms": 0.036627464786557887,
+    "lastAbove01": 1.9072902494331065
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant07.wav",
+    "length": 4.02886629,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.303741455,
+    "rms": 0.020862759678922083,
+    "lastAbove01": 1.2755215419501134
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant08.wav",
+    "length": 4.67997742,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.319213867,
+    "rms": 0.0301003998559035,
+    "lastAbove01": 2.1004875283446713
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant09.wav",
+    "length": 4.46839,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2727356,
+    "rms": 0.022710650804559553,
+    "lastAbove01": 1.9584920634920635
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistant01/SFX_impactdistant10.wav",
+    "length": 3.06063485,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.4202881,
+    "rms": 0.016940612198080813,
+    "lastAbove01": 0.91969387755102039
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistantShot01/SFX_impactdistantshot01.wav",
+    "length": 5.719025,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2593994,
+    "rms": 0.026988357353303145,
+    "lastAbove01": 1.813015873015873
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistantShot01/SFX_impactdistantshot02.wav",
+    "length": 4.08829927,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.24810791,
+    "rms": 0.03534769171948212,
+    "lastAbove01": 2.3446371882086168
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactDistantShot01/SFX_impactdistantshot03.wav",
+    "length": 2.84308386,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2814331,
+    "rms": 0.047172004922800506,
+    "lastAbove01": 2.2886734693877551
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry01.wav",
+    "length": 1.04893422,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.254608154,
+    "rms": 0.021285442863076615,
+    "lastAbove01": 0.1933673469387755
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry02.wav",
+    "length": 1.01616776,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2581787,
+    "rms": 0.025134142406545542,
+    "lastAbove01": 0.19005668934240363
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry03.wav",
+    "length": 1.81925166,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2611084,
+    "rms": 0.018091096627022296,
+    "lastAbove01": 0.19447845804988662
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighDry01/SFX_impactdry04.wav",
+    "length": 0.7585261,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.1902771,
+    "rms": 0.014172927795891091,
+    "lastAbove01": 0.14230158730158729
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighEnd01/SFX_impacthighend01.wav",
+    "length": 1.22176874,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.302886963,
+    "rms": 0.0212210914332063,
+    "lastAbove01": 0.16683673469387755
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighEnd01/SFX_impacthighend02.wav",
+    "length": 0.604308367,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.272796631,
+    "rms": 0.027576484382869193,
+    "lastAbove01": 0.12695011337868481
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb01.wav",
+    "length": 2.26628113,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.223999023,
+    "rms": 0.015851219939197161,
+    "lastAbove01": 0.337312925170068
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb02.wav",
+    "length": 1.59380949,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.127594,
+    "rms": 0.0064446878599495024,
+    "lastAbove01": 0.3482312925170068
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb03.wav",
+    "length": 1.35383224,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2713318,
+    "rms": 0.0094435636891947571,
+    "lastAbove01": 0.12667800453514738
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactHighReverb01/SFX_impacthighreverb04.wav",
+    "length": 0.7728118,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.207061768,
+    "rms": 0.019240151733506346,
+    "lastAbove01": 0.32069160997732427
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactJar01/SFX_impactjar01.wav",
+    "length": 0.8826304,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.375061035,
+    "rms": 0.016683857804158903,
+    "lastAbove01": 0.12470521541950114
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactJar01/SFX_impactjar02.wav",
+    "length": 0.563968241,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.352172852,
+    "rms": 0.024212920681324312,
+    "lastAbove01": 0.20060090702947847
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactJar01/SFX_impactjar03.wav",
+    "length": 0.6476644,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.348236084,
+    "rms": 0.036804985752837777,
+    "lastAbove01": 0.271984126984127
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactLightRaw01/SFX_impactlightraw01.wav",
+    "length": 0.7205896,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.329193115,
+    "rms": 0.022808651320452473,
+    "lastAbove01": 0.18318594104308389
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical01.wav",
+    "length": 0.12498866,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.170013428,
+    "rms": 0.0045439011149513014,
+    "lastAbove01": 0.0052721088435374146
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical02.wav",
+    "length": 0.12498866,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.105529785,
+    "rms": 0.0046503439802641194,
+    "lastAbove01": 0.0097845804988662133
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical03.wav",
+    "length": 0.12498866,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.165740967,
+    "rms": 0.006857580858372684,
+    "lastAbove01": 0.012528344671201815
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical04.wav",
+    "length": 0.12498866,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.1611023,
+    "rms": 0.0078975553189268785,
+    "lastAbove01": 0.015408163265306122
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical05.wav",
+    "length": 0.33294785,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.1821289,
+    "rms": 0.0041005594317278012,
+    "lastAbove01": 0.23311791383219954
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMechanical01/SFX_impactmechanical06.wav",
+    "length": 1.9701134,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.25112915,
+    "rms": 0.0024246682617690388,
+    "lastAbove01": 0.0286281179138322
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal01.wav",
+    "length": 1.46086168,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.38168335,
+    "rms": 0.020302686304080664,
+    "lastAbove01": 0.36579365079365078
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal02.wav",
+    "length": 0.840702951,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.224945068,
+    "rms": 0.024061863170622835,
+    "lastAbove01": 0.31173469387755104
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal03.wav",
+    "length": 1.57886624,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.282501221,
+    "rms": 0.011265010661888817,
+    "lastAbove01": 0.19490929705215421
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal04.wav",
+    "length": 1.6205442,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.285522461,
+    "rms": 0.008490312321342312,
+    "lastAbove01": 0.30488662131519273
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal05.wav",
+    "length": 1.9701134,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.385467529,
+    "rms": 0.014175339666132127,
+    "lastAbove01": 0.46908163265306124
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactMetal01/SFX_impactmetal06.wav",
+    "length": 0.469705224,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.169647217,
+    "rms": 0.0077151848899865323,
+    "lastAbove01": 0.058424036281179141
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPlasticRaw01/SFX_impactplasticraw01.wav",
+    "length": 0.760907054,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.198516846,
+    "rms": 0.0080602053075888389,
+    "lastAbove01": 0.074931972789115647
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPlasticRaw01/SFX_impactplasticraw02.wav",
+    "length": 0.759387732,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.302001953,
+    "rms": 0.01057944758298383,
+    "lastAbove01": 0.082256235827664392
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPlasticRaw01/SFX_impactplasticraw03.wav",
+    "length": 0.497142851,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.217102051,
+    "rms": 0.0097620961654692161,
+    "lastAbove01": 0.051995464852607712
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPot01/SFX_impactpot01.wav",
+    "length": 1.03099775,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2555542,
+    "rms": 0.031486415008369475,
+    "lastAbove01": 0.2611904761904762
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPot01/SFX_impactpot02.wav",
+    "length": 0.6034694,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.447143555,
+    "rms": 0.033664036916341337,
+    "lastAbove01": 0.19812925170068027
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPot01/SFX_impactpot03.wav",
+    "length": 0.9627891,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.242767334,
+    "rms": 0.024395579131797383,
+    "lastAbove01": 0.18014739229024943
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag01.wav",
+    "length": 1.2640816,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.33895874,
+    "rms": 0.026233371268839834,
+    "lastAbove01": 0.12352607709750567
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag02.wav",
+    "length": 0.913038552,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.43460083,
+    "rms": 0.047009069895302125,
+    "lastAbove01": 0.15586167800453515
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag03.wav",
+    "length": 0.653786838,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.398162842,
+    "rms": 0.040234926608005324,
+    "lastAbove01": 0.11184807256235828
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag04.wav",
+    "length": 1.129161,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.421112061,
+    "rms": 0.052521091561861064,
+    "lastAbove01": 0.33552154195011336
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag05.wav",
+    "length": 0.9871202,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.490570068,
+    "rms": 0.061089109745551755,
+    "lastAbove01": 0.281281179138322
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactRaw01/SFX_impactraw01.wav",
+    "length": 1.376077,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.346435547,
+    "rms": 0.018352042992879142,
+    "lastAbove01": 0.1931859410430839
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactRaw01/SFX_impactraw02.wav",
+    "length": 0.8212245,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.122528076,
+    "rms": 0.0090205285355399109,
+    "lastAbove01": 0.17309523809523811
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro01.wav",
+    "length": 5.667007,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.394836426,
+    "rms": 0.034700799758735038,
+    "lastAbove01": 2.7691043083900229
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro02.wav",
+    "length": 1.28603172,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.327545166,
+    "rms": 0.02334773891684952,
+    "lastAbove01": 0.27935374149659864
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro03.wav",
+    "length": 0.859319746,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2135315,
+    "rms": 0.013805868373144342,
+    "lastAbove01": 0.083072562358276647
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro04.wav",
+    "length": 1.37045348,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.32901,
+    "rms": 0.022680608147670162,
+    "lastAbove01": 0.41936507936507939
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro05.wav",
+    "length": 4.02886629,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.268890381,
+    "rms": 0.01783679953382894,
+    "lastAbove01": 1.078095238095238
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro06.wav",
+    "length": 1.81997728,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.504058838,
+    "rms": 0.041451009174856279,
+    "lastAbove01": 0.52409297052154191
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSaturatedRetro01/SFX_impactsaturatedretro07.wav",
+    "length": 0.604308367,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.345733643,
+    "rms": 0.028464407963909047,
+    "lastAbove01": 0.11164399092970521
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSimple01/SFX_impactsimple01.wav",
+    "length": 0.292494327,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.29296875,
+    "rms": 0.023836698586606773,
+    "lastAbove01": 0.10239229024943311
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSimple01/SFX_impactsimple02.wav",
+    "length": 0.289637178,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.20614624,
+    "rms": 0.017552295077501074,
+    "lastAbove01": 0.086995464852607715
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactSimple01/SFX_impactsimple03.wav",
+    "length": 0.289637178,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.218170166,
+    "rms": 0.018666743217397586,
+    "lastAbove01": 0.061213151927437641
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong01.wav",
+    "length": 1.173991,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.325042725,
+    "rms": 0.03543230034053553,
+    "lastAbove01": 0.46890022675736959
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong02.wav",
+    "length": 1.69111109,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.342071533,
+    "rms": 0.040052509790907319,
+    "lastAbove01": 0.70218820861678
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong03.wav",
+    "length": 1.12909293,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2013855,
+    "rms": 0.019923121479891944,
+    "lastAbove01": 0.28019274376417236
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactStrong01/SFX_impactstrong04.wav",
+    "length": 1.90675735,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.216796875,
+    "rms": 0.018734184620817898,
+    "lastAbove01": 0.44918367346938776
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactStrongLight01/SFX_impactstronglight01.wav",
+    "length": 1.45308387,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.360198975,
+    "rms": 0.03028700093121639,
+    "lastAbove01": 0.33776643990929706
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactStrongLight01/SFX_impactstronglight02.wav",
+    "length": 1.34873021,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.432495117,
+    "rms": 0.022654099423230791,
+    "lastAbove01": 0.31858276643990929
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodDrum01/SFX_impactwooddrum01.wav",
+    "length": 1.071746,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.410339355,
+    "rms": 0.055648534830441292,
+    "lastAbove01": 0.35536281179138324
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodDrum01/SFX_impactwooddrum02.wav",
+    "length": 1.23183668,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.3621521,
+    "rms": 0.042281150794622149,
+    "lastAbove01": 0.22370748299319729
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodMetal01/SFX_impactwoodmetal01.wav",
+    "length": 0.7243311,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.376525879,
+    "rms": 0.046093773048227107,
+    "lastAbove01": 0.1796031746031746
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw01.wav",
+    "length": 0.4253288,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.4124756,
+    "rms": 0.055741363082341816,
+    "lastAbove01": 0.14104308390022677
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw02.wav",
+    "length": 0.730770946,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.437042236,
+    "rms": 0.037135353270470448,
+    "lastAbove01": 0.18130385487528344
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw03.wav",
+    "length": 0.836757362,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2539978,
+    "rms": 0.014931121100415634,
+    "lastAbove01": 0.17802721088435375
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw04.wav",
+    "length": 1.46383214,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.1734314,
+    "rms": 0.0096381875020735489,
+    "lastAbove01": 0.18937641723356008
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw05.wav",
+    "length": 1.35151923,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.2322998,
+    "rms": 0.010838757191779628,
+    "lastAbove01": 0.16463718820861678
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw06.wav",
+    "length": 0.4817007,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.210906982,
+    "rms": 0.009301680724318806,
+    "lastAbove01": 0.038424036281179137
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw07.wav",
+    "length": 0.546281159,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.24130249,
+    "rms": 0.010920558487130879,
+    "lastAbove01": 0.078696145124716552
+  },
+  {
+    "path": "Assets/RegularImpactsSFX/ImpactWoodRaw01/SFX_impactwoodraw08.wav",
+    "length": 0.5221542,
+    "channels": 2,
+    "rate": 44100,
+    "peak": 0.221496582,
+    "rms": 0.010635763896488338,
+    "lastAbove01": 0.052029478458049887
+  }
+]

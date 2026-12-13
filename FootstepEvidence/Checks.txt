@@ -1,0 +1,20 @@
+PASS Seven independently patrolling footsteps counts=7,4,7,7,7,6,4, mixedPeak=0
+PASS Player idle silent 
+PASS Player walk top view steps=11, speed=4, peak=0.150032, RMS=0.0154417797447335
+PASS Player walk top view stop no further requests 
+PASS Player run steps=13, speed=6.5, peak=0.150032, RMS=0.0151902867651869
+PASS Player run stop no further requests 
+PASS Player aim shoulder move steps=7, speed=2.499793, peak=0.150032, RMS=0.0128049530608371
+PASS Player aim shoulder move stop no further requests 
+PASS Player shooting move steps=6, speed=4, peak=0.1500458, RMS=0.010644436758366
+PASS Player shooting move stop no further requests 
+PASS Player blocked wall silent 
+PASS Enemy actual chase footsteps steps=3, peak=0.05555492, state=Chase
+PASS Enemy stopped nav silent 
+PASS Enemy dead silent 
+PASS One independent source each 
+PASS Existing audio settings 
+PASS Game over stops footsteps 
+PASS Restart player steps and no duplicate sources 
+PASS Stage clear stops footsteps 
+PASS DONE 

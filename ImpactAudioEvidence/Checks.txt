@@ -1,0 +1,38 @@
+PASS Scene subscriptions and listener 
+PASS Actual rifle hit one damage sound 
+PASS Character not duplicate surface 
+PASS Hit FX, gun sound, marker retained 
+PASS Enemy impact PCM peak=0.02639427
+PASS 5Hz damage requests all retained hits=5, sounds=5
+PASS Audio independent of hit animation suppression 
+PASS Lethal rifle hit sound retained 
+PASS Dead enemy no duplicate sound 
+PASS Seven independent simultaneous damage requests 
+PASS Seven voices no steal 
+PASS Actual floor shot 
+PASS Floor PCM and requested volume peak=0.01093375
+PASS Unclassified actual cover defaults wall 
+PASS Wall PCM and requested volume peak=0.0156814
+PASS Wall burst one request per shot 
+PASS Surface position equals ray and particle 
+PASS Pool no cuts in continuous fire 
+PASS Air shot no impact audio 
+PASS Normal not used to classify tilted cover 
+PASS Explicit ramp metadata supported 
+PASS Authored stage floors marked 
+PASS Original reload four cues retained 
+PASS Original weapon volumes and gains retained 
+PASS Rifle and enemy stats retained 
+PASS Seven actual pistol hits one sound each 
+PASS Player impact 2D PCM peak=0.03258923
+PASS Pistol audio and flash retained 
+PASS Combined gun and new impact headroom peak=0.5532793
+PASS Lethal player impact once 
+PASS Game over no new impacts 
+PASS Audio tails expire independently 
+PASS Restart one fresh scene pool 
+PASS Restart player damage restored 
+PASS Restart enemy lethal damage restored 
+PASS Stage clear no new damage or collision audio 
+PASS Ignored damage produces no hit or surface audio 
+PASS DONE 

@@ -1,0 +1,7 @@
+Player footstep=0.45 2D
+Enemy footstep=0.35 3D 2-15m
+Rifle=0.6 Pistol=0.75
+Hit gains=0.905995,1.443373
+Reload=0.7
+Wall=0.45 Floor=0.4 Gain=0.1
+Listener=1 SceneDirty=False Playing=False

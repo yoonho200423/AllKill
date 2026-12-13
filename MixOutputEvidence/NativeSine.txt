@@ -1,0 +1,2 @@
+bypass=True rawPeak=1.2 listenerPeak=1 listenerRms=0.782396412348887 railSamples=766 longestFlatRun=9 gain=1
+bypass=False rawPeak=1.2 listenerPeak=0.89 listenerRms=0.628704127497225 railSamples=0 longestFlatRun=1 gain=0.7416666

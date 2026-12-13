@@ -1,0 +1,5 @@
+scenario,bypass,inputPeak,inputRms,outputPeak,outputRms,overOne,overCeiling,minGain,maxGainStep,rifleShots,pistolShots,playerHits,enemyHits,playerSteps,enemySteps,voiceSteals
+actual_walk_open_lane,True,0.150032,0.0146197370279368,0.150032,0.0146197370279368,0,0,1,0,0,0,0,0,10,0,0
+actual_run_open_lane,True,0.150032,0.0158182450494241,0.150032,0.0158182450494241,0,0,1,0,0,0,0,0,11,0,0
+actual_walk_open_lane,False,0.1497848,0.0146253759845729,0.1497848,0.0146253759845729,0,0,1,0,0,0,0,0,10,0,0
+actual_run_open_lane,False,0.1495789,0.0161028652565011,0.1495789,0.0161028652565011,0,0,1,0,0,0,0,0,12,0,0

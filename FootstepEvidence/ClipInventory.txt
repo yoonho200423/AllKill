@@ -1,0 +1,61 @@
+Assets/Classic Footstep SFX/Floor/Floor_step0.wav | 0.5s | peak 0.2523804
+Assets/Classic Footstep SFX/Floor/Floor_step1.wav | 0.5s | peak 0.2973938
+Assets/Classic Footstep SFX/Floor/Floor_step10.wav | 0.5s | peak 0.5900269
+Assets/Classic Footstep SFX/Floor/Floor_step11.wav | 0.5s | peak 0.1920166
+Assets/Classic Footstep SFX/Floor/Floor_step12.wav | 0.5s | peak 0.8804016
+Assets/Classic Footstep SFX/Floor/Floor_step13.wav | 0.5s | peak 0.9972839
+Assets/Classic Footstep SFX/Floor/Floor_step14.wav | 0.5s | peak 0.7323608
+Assets/Classic Footstep SFX/Floor/Floor_step15.wav | 0.5s | peak 0.3611755
+Assets/Classic Footstep SFX/Floor/Floor_step16.wav | 0.5s | peak 0.6844177
+Assets/Classic Footstep SFX/Floor/Floor_step17.wav | 0.5s | peak 0.5654602
+Assets/Classic Footstep SFX/Floor/Floor_step18.wav | 0.5s | peak 0.2460327
+Assets/Classic Footstep SFX/Floor/Floor_step19.wav | 0.5s | peak 0.4265137
+Assets/Classic Footstep SFX/Floor/Floor_step2.wav | 0.5s | peak 0.4098511
+Assets/Classic Footstep SFX/Floor/Floor_step20.wav | 0.5s | peak 0.3334045
+Assets/Classic Footstep SFX/Floor/Floor_step3.wav | 0.5s | peak 0.385437
+Assets/Classic Footstep SFX/Floor/Floor_step4.wav | 0.5s | peak 0.3019409
+Assets/Classic Footstep SFX/Floor/Floor_step5.wav | 0.5s | peak 0.5582275
+Assets/Classic Footstep SFX/Floor/Floor_step6.wav | 0.5s | peak 0.5345154
+Assets/Classic Footstep SFX/Floor/Floor_step7.wav | 0.5s | peak 0.817627
+Assets/Classic Footstep SFX/Floor/Floor_step8.wav | 0.5s | peak 0.6612854
+Assets/Classic Footstep SFX/Floor/Floor_step9.wav | 0.5s | peak 0.9999695
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_jump0.wav | 1s | peak 0.8194275
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_jump1.wav | 1s | peak 0.4112854
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_jump2.wav | 1s | peak 0.3560486
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_running_loop.wav | 1.201417s | peak 0.5513611
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_step0.wav | 0.5s | peak 0.9176025
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_step1.wav | 0.5s | peak 0.4937744
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_step2.wav | 0.5s | peak 0.4526978
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_step3.wav | 0.5s | peak 0.3772278
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_step4.wav | 0.5s | peak 0.4724426
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_step5.wav | 0.5s | peak 0.5093689
+Assets/Classic Footstep SFX/Forest ground/Forest_ground_step6.wav | 0.5s | peak 0.7153015
+Assets/Classic Footstep SFX/Ground/Ground_running_loop0.wav | 1.228396s | peak 0.7756042
+Assets/Classic Footstep SFX/Ground/Ground_Running_loop1.wav | 1.142042s | peak 0.9999695
+Assets/Classic Footstep SFX/Ground/Ground_Running_loop2.wav | 1.181s | peak 0.7707825
+Assets/Classic Footstep SFX/Ground/Ground_Running_loop3.wav | 1.158167s | peak 0.8491516
+Assets/Classic Footstep SFX/Ground/Ground_Step0.wav | 0.5s | peak 0.9999695
+Assets/Classic Footstep SFX/Ground/Ground_Step1.wav | 0.5s | peak 0.9999695
+Assets/Classic Footstep SFX/Ground/Ground_Step2.wav | 0.5s | peak 0.9999695
+Assets/Classic Footstep SFX/Ground/Ground_Step3.wav | 0.5s | peak 0.6701965
+Assets/Classic Footstep SFX/Ground/Ground_Step4.wav | 0.5s | peak 0.7046814
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_jump0.wav | 0.5s | peak 0.3043823
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_jump1.wav | 0.5s | peak 0.9172058
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_running_loop0.wav | 1.200021s | peak 0.4958496
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_running_loop1.wav | 1.309958s | peak 0.4003296
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_running_loop2.wav | 1.019063s | peak 0.387085
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step0.wav | 0.5s | peak 0.5759888
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step1.wav | 0.5s | peak 0.5143433
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step2.wav | 0.5s | peak 0.398407
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step3.wav | 0.5s | peak 0.6938171
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step4.wav | 0.5s | peak 0.5258789
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step5.wav | 0.5s | peak 0.3071289
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step6.wav | 0.5s | peak 0.339386
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_step7.wav | 0.5s | peak 0.4989624
+Assets/Classic Footstep SFX/Rocky_ground/Rocky_ground_walking_loop.wav | 1.5s | peak 0.39151
+Assets/Classic Footstep SFX/Sliding_on_ground0.wav | 1s | peak 0.6655273
+Assets/Classic Footstep SFX/Sliding_on_ground1.wav | 1s | peak 0.9999695
+Assets/Classic Footstep SFX/Sliding_on_ground2.wav | 1s | peak 0.26828
+Assets/Classic Footstep SFX/Sliding_on_ground3.wav | 1s | peak 0.3940735
+Assets/Classic Footstep SFX/Sliding_on_ground4.wav | 1s | peak 0.4461365
+Assets/Classic Footstep SFX/Sliding_on_ground5.wav | 1s | peak 0.4679565

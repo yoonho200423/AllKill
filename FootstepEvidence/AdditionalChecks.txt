@@ -1,0 +1,6 @@
+PASS Seven nearby moving voices output steps=5,4,4,4,4,4,4, peak=0.08269123, RMS=0.00752451294113674
+PASS No displacement despite nav intent silent 
+PASS Footsteps distance 2/8/14/16m 0.1167725,0.06287751,0.008982503,0
+FAIL Controlled combat mix unclipped steps=False peak=1, RMS=0.132480350670988
+FAIL Controlled combat mix unclipped steps=True peak=1, RMS=0.133786754680546
+PASS DONE 

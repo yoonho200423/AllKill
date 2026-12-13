@@ -1,0 +1,36 @@
+PASS Single shot one muzzle 
+PASS Air no impact 
+PASS Automatic 5 per second shots=6 bursts=6
+PASS Reload suppresses fire 
+PASS Floor point and normal 
+PASS Wall surface burst 
+PASS Cover no fake character hit 
+PASS Enemy damage 10 and hit burst hp=100->90
+PASS Hit marker event 
+PASS Hit marker visible 
+PASS Kill hit burst 
+PASS Dead no duplicate hit 
+PASS Empty suppresses muzzle 
+PASS Q shot 
+PASS Moving shot 
+PASS Shoulder shot 
+PASS Muzzle shot position 0cm errorCm=0
+PASS Lifetime cleanup 
+PASS Enemy 0 actual shot shots=1,flash=1,damage=10
+PASS Enemy 0 tracer 
+PASS Enemy 1 actual shot shots=1,flash=1,damage=10
+PASS Enemy 1 tracer 
+PASS Enemy 2 actual shot shots=1,flash=1,damage=10
+PASS Enemy 2 tracer 
+PASS Enemy 3 actual shot shots=1,flash=1,damage=10
+PASS Enemy 3 tracer 
+PASS Enemy 4 actual shot shots=1,flash=1,damage=10
+PASS Enemy 4 tracer 
+PASS Enemy 5 actual shot shots=1,flash=1,damage=10
+PASS Enemy 5 tracer 
+PASS Enemy 6 actual shot shots=1,flash=1,damage=10
+PASS Enemy 6 tracer 
+PASS Game over clears effects and tracers 
+PASS Restart fresh 8 subscriptions/pools 
+PASS Stage clear no residue 
+PASS DONE 

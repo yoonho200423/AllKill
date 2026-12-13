@@ -1,0 +1,8 @@
+PASS Player hit retains damage, FX and audio 
+PASS Hit marker retained 
+PASS Cover retains surface FX without fake damage 
+PASS Disabling weapon cancels reload audio 
+PASS Combined rifle and seven pistols has headroom peak=0.7399455, rifle=7, enemy=7
+PASS No audio virtualization during combined fire 
+PASS Listener follows player in final scene 
+PASS DONE 

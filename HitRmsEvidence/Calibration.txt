@@ -1,0 +1,4 @@
+Fixed 1.5-second stereo PCM RMS, short clips padded with silence; no spatial attenuation; listener gain 1; no mixer
+Rifle RMS=0.0332281664858403 target=0.0249211248643802
+Assets/Prefabs/Player.prefab clip=Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag02.wav length=0.9130386 volume=0.75 gain=0.4 -> 0.905995 RMS=0.0249211240558653 Peak=0.2953096
+Assets/Prefabs/BasicRangedEnemy.prefab clip=Assets/RegularImpactsSFX/ImpactPunchBag01/SFX_impactpunchbag03.wav length=0.6537868 volume=0.65 gain=0.4 -> 1.443373 RMS=0.0249211255306574 Peak=0.3735534

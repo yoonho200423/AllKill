@@ -1,0 +1,1 @@
+Clip=HumanM@Death02 length=0.6666667 torsoVertices=2420 origin=(22.42, 0.05, 12.45)

@@ -1,0 +1,25 @@
+PASS Enemy 0 actual shot audio/flash/damage 
+PASS Enemy 0 rendered PCM peak=0.06190034
+PASS Enemy 1 actual shot audio/flash/damage 
+PASS Enemy 1 rendered PCM peak=0.06197533
+PASS Enemy 2 actual shot audio/flash/damage 
+PASS Enemy 2 rendered PCM peak=0.06190582
+PASS Enemy 3 actual shot audio/flash/damage 
+PASS Enemy 3 rendered PCM peak=0.06196599
+PASS Enemy 4 actual shot audio/flash/damage 
+PASS Enemy 4 rendered PCM peak=0.06191243
+PASS Enemy 5 actual shot audio/flash/damage 
+PASS Enemy 5 rendered PCM peak=0.06195844
+PASS Enemy 6 actual shot audio/flash/damage 
+PASS Enemy 6 rendered PCM peak=0.06192018
+PASS Attack interval and values preserved interval=1.0011702026644
+PASS Blocked muzzle has no audio 
+PASS Dead enemy no new audio 
+PASS Seven simultaneous voices sameFrame=7
+PASS Volley output has headroom peak=0.4160267, rms=0.0448970449634608, gain=0.09
+PASS Post-pose muzzle zero cm cm=0
+PASS Game over stops new and active audio 
+PASS Restart one audio per first shot 
+PASS 3D distance rolloff measured 3/12/24/26m peaks=0.06888524,0.04070491,0.003131148,0
+PASS Inspector defaults 
+PASS DONE 

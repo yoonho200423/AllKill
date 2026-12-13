@@ -1,0 +1,4 @@
+Wall_Visible collider=Visual wall temporary damaged=False originError=0
+Enemy_Hit_Visible collider=Body damaged=True originError=0
+Enemy_Kill_Visible collider=Body damaged=True originError=0
+DONE
