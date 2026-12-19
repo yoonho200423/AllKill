@@ -1,0 +1,18 @@
+Failed to handle /api/exec request: Cannot access a disposed object.
+Object name: 'System.Net.HttpListenerResponse'.
+UnityEngine.Debug:LogError (object)
+Unity.Pipeline.BasePipelineServer/<HandleExecRequest>d__163:MoveNext () (at ./Library/PackageCache/com.unity.pipeline@178b93997022/Runtime/Common/BasePipelineServer.cs:2699)
+System.Threading._ThreadPoolWaitCallback:PerformWaitCallback ()
+
+Pipeline: unhandled error serving POST /api/exec: System.ObjectDisposedException: Cannot access a disposed object.
+Object name: 'System.Net.HttpListenerResponse'.
+  at System.Net.HttpListenerResponse.set_StatusCode (System.Int32 value) [0x00013] in <4ab730ba11da409a808c38ba439d80c8>:0 
+  at Unity.Pipeline.BasePipelineServer.SendExecResponse (System.Net.HttpListenerResponse response, System.Int32 statusCode, Unity.Pipeline.Models.BaseResponse body, System.String requestJson, System.Boolean verbose, System.Boolean omitNulls, Unity.Pipeline.Models.CommandExecutionRequest request) [0x00014] in .\Library\PackageCache\com.unity.pipeline@178b93997022\Runtime\Common\BasePipelineServer.cs:2776 
+  at Unity.Pipeline.BasePipelineServer.HandleExecRequest (System.Net.HttpListenerRequest request, System.Net.HttpListenerResponse response) [0x019b7] in .\Library\PackageCache\com.unity.pipeline@178b93997022\Runtime\Common\BasePipelineServer.cs:2700 
+  at Unity.Pipeline.BasePipelineServer.ProcessRequest (System.Net.HttpListenerContext context) [0x00693] in .\Library\PackageCache\com.unity.pipeline@178b93997022\Runtime\Common\BasePipelineServer.cs:836 
+UnityEngine.Debug:LogError (object)
+Unity.Pipeline.BasePipelineServer/<ProcessRequest>d__105:MoveNext () (at ./Library/PackageCache/com.unity.pipeline@178b93997022/Runtime/Common/BasePipelineServer.cs:869)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:SetException (System.Exception)
+Unity.Pipeline.BasePipelineServer/<HandleExecRequest>d__163:MoveNext () (at ./Library/PackageCache/com.unity.pipeline@178b93997022/Runtime/Common/BasePipelineServer.cs:2700)
+System.Threading._ThreadPoolWaitCallback:PerformWaitCallback ()
+

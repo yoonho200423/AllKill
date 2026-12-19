@@ -1,0 +1,30 @@
+PASS Stage01 clear button loads Stage02 
+PASS 150 FBX tiles visible without colliders 
+PASS Four original floor colliders intact 
+PASS Player remains on floor 
+PASS Enemy_A1 NavMesh patrol 
+PASS Enemy_A2 NavMesh patrol 
+PASS Enemy_B1 NavMesh patrol 
+PASS Enemy_B2 NavMesh patrol 
+PASS Enemy_B3 NavMesh patrol 
+PASS Enemy_C1 NavMesh patrol 
+PASS Enemy_C2 NavMesh patrol 
+PASS Enemy_C3 NavMesh patrol 
+PASS Enemy_D1 NavMesh patrol 
+PASS Enemy_D2 NavMesh patrol 
+PASS Physical traversal (-23.00, 0.00, 10.00) 
+PASS Original collider supports (-23.00, 0.00, 10.00) 
+PASS Physical traversal (6.00, 0.00, 12.00) 
+PASS Original collider supports (6.00, 0.00, 12.00) 
+PASS Physical traversal (24.00, 0.00, 4.00) 
+PASS Original collider supports (24.00, 0.00, 4.00) 
+PASS Physical traversal (14.00, 0.00, -8.00) 
+PASS Original collider supports (14.00, 0.00, -8.00) 
+PASS Physical traversal (25.00, 0.00, -17.00) 
+PASS Original collider supports (25.00, 0.00, -17.00) 
+PASS Existing camera bound 
+PASS Combat/audio/effect smoke 
+PASS Living enemies block clear 
+PASS All dead unlock goal 
+PASS Physical exit clears 
+PASS Restart restores floor and state 

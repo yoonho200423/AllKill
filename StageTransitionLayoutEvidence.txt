@@ -1,0 +1,10 @@
+PASS SampleScene loaded weapon/audio/effect smoke (Fire API)
+PASS SampleScene layout (640, 480) next=True
+PASS SampleScene layout (1280, 720) next=True
+PASS SampleScene layout (1920, 1080) next=True
+PASS SampleScene layout (2520, 1080) next=True
+PASS Stage02 loaded weapon/audio/effect smoke (Fire API)
+PASS Stage02 layout (640, 480) next=False
+PASS Stage02 layout (1280, 720) next=False
+PASS Stage02 layout (1920, 1080) next=False
+PASS Stage02 layout (2520, 1080) next=False

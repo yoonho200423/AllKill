@@ -1,0 +1,51 @@
+PASS SampleScene initial state 
+PASS SampleScene HP ammo camera input reset 
+PASS SampleScene HUD count 
+PASS SampleScene single runtime owners 
+PASS SampleScene limiter retained 
+PASS Pre-clear no transition or clear 
+PASS All dead unlock goal 
+PASS Physical entry clear and combat locked 
+PASS Stage01 clear two correct labels 
+PASS SampleScene initial state 
+PASS SampleScene HP ammo camera input reset 
+PASS SampleScene HUD count 
+PASS SampleScene single runtime owners 
+PASS SampleScene limiter retained 
+PASS Stage01 game over hides next 
+PASS Game over rejects direct next 
+PASS SampleScene initial state 
+PASS SampleScene HP ammo camera input reset 
+PASS SampleScene HUD count 
+PASS SampleScene single runtime owners 
+PASS SampleScene limiter retained 
+PASS All dead unlock goal 
+PASS Physical entry clear and combat locked 
+PASS Missing destination fails without losing result 
+PASS Loading disables both buttons 
+PASS Repeated clicks only one load 
+PASS Stage02 initial state 
+PASS Stage02 HP ammo camera input reset 
+PASS Stage02 HUD count 
+PASS Stage02 single runtime owners 
+PASS Stage02 limiter retained 
+PASS Stage01 objects destroyed 
+PASS Stage02 spawn 
+PASS Stage02 game over hides next 
+PASS Stage02 initial state 
+PASS Stage02 HP ammo camera input reset 
+PASS Stage02 HUD count 
+PASS Stage02 single runtime owners 
+PASS Stage02 limiter retained 
+PASS All dead unlock goal 
+PASS Physical entry clear and combat locked 
+PASS Final stage restart only 
+PASS Final stage cannot load next 
+PASS Stage02 initial state 
+PASS Stage02 HP ammo camera input reset 
+PASS Stage02 HUD count 
+PASS Stage02 single runtime owners 
+PASS Stage02 limiter retained 
+PASS Same-frame death still wins 
+PASS All dead unlock goal 
+PASS Physical entry clear and combat locked 

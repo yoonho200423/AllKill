@@ -1,0 +1,7 @@
+PASS CorridorWall: 4 modules, parent position=(12.00, 2.00, 6.00), rotation=(0.00, 0.00, 0.00), scale=(16.00, 4.00, 1.00); visual bounds match collider Center: (12.00, 2.00, 6.00), Extents: (8.00, 2.00, 0.50)
+PASS West: 10 modules, parent position=(-30.00, 2.00, 0.00), rotation=(0.00, 0.00, 0.00), scale=(1.00, 4.00, 40.00); visual bounds match collider Center: (-30.00, 2.00, 0.00), Extents: (0.50, 2.00, 20.00)
+PASS East: 10 modules, parent position=(30.00, 2.00, 0.00), rotation=(0.00, 0.00, 0.00), scale=(1.00, 4.00, 40.00); visual bounds match collider Center: (30.00, 2.00, 0.00), Extents: (0.50, 2.00, 20.00)
+PASS North: 15 modules, parent position=(0.00, 2.00, 20.00), rotation=(0.00, 0.00, 0.00), scale=(60.00, 4.00, 1.00); visual bounds match collider Center: (0.00, 2.00, 20.00), Extents: (30.00, 2.00, 0.50)
+PASS South: 15 modules, parent position=(0.00, 2.00, -20.00), rotation=(0.00, 0.00, 0.00), scale=(60.00, 4.00, 1.00); visual bounds match collider Center: (0.00, 2.00, -20.00), Extents: (30.00, 2.00, 0.50)
+PASS All other pre-existing components unchanged, including 150 floor tiles, six doorway wall segments, enemies, HUD, camera and NavMeshSurface; NavMesh data bytes identical
+PASS Module count=54, no added colliders, world scale=1; original wall Transform and Collider unchanged

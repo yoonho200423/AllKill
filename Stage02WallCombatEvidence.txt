@@ -1,0 +1,15 @@
+PASS Stage02 title 
+PASS Physical player route (-23.00, 0.00, 10.00) (-22.96, 0.04, 9.94)
+PASS Physical player route (6.00, 0.00, 12.00) (5.92, 0.04, 11.86)
+PASS Physical player route (24.00, 0.00, 4.00) (24.06, 0.04, 3.85)
+PASS Physical player route (14.00, 0.00, -8.00) (14.10, 0.04, -7.89)
+PASS Physical player route (25.00, 0.00, -17.00) (24.92, 0.04, -16.95)
+PASS Shoulder camera retracts before boundary (-29.27, 1.70, -16.00)
+PASS Rifle fire and damage through existing Fire method shots=10 health=0
+PASS Rifle kill 
+PASS Rifle muzzle/hit effects 
+PASS Rifle audio events 
+PASS Reload focused=True
+PASS Reload completed 
+PASS Chase closes distance on NavMesh Attack shots=1
+PASS Pistol audio and muzzle effects 

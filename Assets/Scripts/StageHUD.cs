@@ -7,12 +7,14 @@ using UnityEngine.InputSystem.UI;
 public sealed class StageHUD : MonoBehaviour
 {
     public StageManager manager;
+    public string stageTitle = "STAGE 01";
     public string ObjectiveText { get; private set; }
     public string CountText { get; private set; }
     public bool ClearVisible => ResultVisible && resultTitle.text == "STAGE CLEAR";
     public bool GameOverVisible => ResultVisible && resultTitle.text == "GAME OVER";
     public bool ResultVisible => resultPanel != null && resultPanel.activeSelf;
     public Button RestartButton { get; private set; }
+    public Button NextStageButton { get; private set; }
     Text objective, count, goalMarker, resultTitle, restartError;
     GameObject resultPanel;
     Canvas canvas;
@@ -70,7 +72,7 @@ public sealed class StageHUD : MonoBehaviour
         objectivePanel = rect;
         rect.anchoredPosition = new Vector2(24,-24); rect.sizeDelta = new Vector2(490,150);
         var image = panel.GetComponent<Image>(); image.color = new Color(.025f,.04f,.055f,.86f); image.raycastTarget = false;
-        MakeText(panel.transform,"STAGE 01",22,new Vector2(16,-12),new Vector2(460,30));
+        MakeText(panel.transform,stageTitle,22,new Vector2(16,-12),new Vector2(460,30));
         objective = MakeText(panel.transform,"",22,new Vector2(16,-48),new Vector2(460,64));
         count = Corner(root.transform, new Vector2(1,1), new Vector2(-24,-24), new Vector2(320,48));
         hpText = Corner(root.transform, Vector2.zero, new Vector2(24,48), new Vector2(350,48));
@@ -116,23 +118,38 @@ public sealed class StageHUD : MonoBehaviour
         RestartButton = button.GetComponent<Button>();
         RestartButton.targetGraphic = button.GetComponent<Image>();
         RestartButton.onClick.AddListener(Restart);
-        var label = MakeText(button.transform, "다시 시작", 30, Vector2.zero, new Vector2(300, 76));
+        var label = MakeText(button.transform, "다시 하기", 30, Vector2.zero, new Vector2(300, 76));
         Center(label.rectTransform); label.alignment = TextAnchor.MiddleCenter;
+        var next = new GameObject("Next Stage", typeof(RectTransform), typeof(Image), typeof(Button));
+        next.transform.SetParent(resultPanel.transform, false);
+        var nextRect = next.GetComponent<RectTransform>(); Center(nextRect);
+        nextRect.anchoredPosition = new Vector2(165, -100); nextRect.sizeDelta = new Vector2(300, 76);
+        next.GetComponent<Image>().color = new Color(.18f, .4f, .3f);
+        NextStageButton = next.GetComponent<Button>();
+        NextStageButton.targetGraphic = next.GetComponent<Image>();
+        NextStageButton.onClick.AddListener(NextStage);
+        var nextLabel = MakeText(next.transform, "다음 스테이지", 30, Vector2.zero, new Vector2(300, 76));
+        Center(nextLabel.rectTransform); nextLabel.alignment = TextAnchor.MiddleCenter;
+        next.SetActive(false);
         restartError = MakeText(resultPanel.transform, "", 22, new Vector2(0, -200), new Vector2(1000, 100));
         Center(restartError.rectTransform); restartError.alignment = TextAnchor.MiddleCenter;
         resultPanel.SetActive(false);
     }
     static void Center(RectTransform rect) => rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
     void Restart() => manager?.RestartStage();
+    void NextStage() => manager?.LoadNextStage();
     public void RefreshResult()
     {
         if (manager == null || resultPanel == null) return;
         var visible = !manager.IsPlaying;
         resultPanel.SetActive(visible);
         if (!visible) return;
-        if (manager.State != StageManager.StageState.Restarting)
+        if (!manager.IsLoading)
             resultTitle.text = manager.IsCleared ? "STAGE CLEAR" : "GAME OVER";
-        RestartButton.interactable = manager.State != StageManager.StageState.Restarting;
+        var showNext = manager.HasNextStage && (manager.IsCleared || manager.State == StageManager.StageState.LoadingNextStage);
+        NextStageButton.gameObject.SetActive(showNext);
+        RestartButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(showNext ? -165 : 0, -100);
+        RestartButton.interactable = NextStageButton.interactable = !manager.IsLoading;
         restartError.text = manager.RestartError ?? "";
     }
     Text MakeText(Transform parent,string value,int size,Vector2 position,Vector2 dimensions)
@@ -201,6 +218,7 @@ public sealed class StageHUD : MonoBehaviour
     void OnDestroy()
     {
         if (RestartButton != null) RestartButton.onClick.RemoveListener(Restart);
+        if (NextStageButton != null) NextStageButton.onClick.RemoveListener(NextStage);
         if(font != null) Destroy(font);
     }
 }

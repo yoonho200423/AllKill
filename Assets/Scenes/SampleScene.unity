@@ -3778,6 +3778,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageHUD
   manager: {fileID: 1719838417}
+  stageTitle: STAGE 01
 --- !u!114 &1719838417
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3800,6 +3801,7 @@ MonoBehaviour:
   - {fileID: 718515472}
   - {fileID: 409325374}
   goal: {fileID: 253677617}
+  nextStageScenePath: Assets/Scenes/Stage02.unity
   allEnemiesDefeated:
     m_PersistentCalls:
       m_Calls: []

@@ -1,0 +1,63 @@
+PASS Stage02 initial player/camera/HUD/ten enemies 남은 적  10 / 10
+PASS AI stats unchanged 
+PASS Initial two guards not simultaneously attacking 
+PASS Enemy_A1 patrol and connected path patrol selections=2
+PASS Enemy_A2 patrol and connected path patrol selections=3
+PASS Enemy_B1 patrol and connected path patrol selections=2
+PASS Enemy_B2 patrol and connected path patrol selections=3
+PASS Enemy_B3 patrol and connected path patrol selections=3
+PASS Enemy_C1 patrol and connected path patrol selections=2
+PASS Enemy_C2 patrol and connected path patrol selections=3
+PASS Enemy_C3 patrol and connected path patrol selections=3
+PASS Enemy_D1 patrol and connected path patrol selections=3
+PASS Enemy_D2 patrol and connected path patrol selections=2
+PASS A-E route (-24.00, 0.00, -17.00) 
+PASS A-E route (-23.00, 0.00, 10.00) 
+PASS A-E route (6.00, 0.00, 12.00) 
+PASS A-E route (24.00, 0.00, 4.00) 
+PASS A-E route (14.00, 0.00, -8.00) 
+PASS A-E route (25.00, 0.00, -17.00) 
+PASS CharacterController blocked by west wall (-29.11, 0.04, -16.00)
+PASS Cover blocks bullet ray at chest height 
+PASS Living enemies prevent physical exit clear 
+PASS Enemy_A1 detect/attack shots=1, state=Attack
+PASS Enemy_A1 damaged 
+PASS Enemy_A1 dead 
+PASS Enemy_A2 detect/attack shots=1, state=Attack
+PASS Enemy_A2 damaged 
+PASS Enemy_A2 dead 
+PASS Enemy_B1 detect/attack shots=1, state=Attack
+PASS Enemy_B1 damaged 
+PASS Enemy_B1 dead 
+PASS Enemy_B2 detect/attack shots=1, state=Attack
+PASS Enemy_B2 damaged 
+PASS Enemy_B2 dead 
+PASS Enemy_B3 detect/attack shots=1, state=Attack
+PASS Enemy_B3 damaged 
+PASS Enemy_B3 dead 
+PASS Enemy_C1 detect/attack shots=1, state=Attack
+PASS Enemy_C1 damaged 
+PASS Enemy_C1 dead 
+PASS Enemy_C2 detect/attack shots=1, state=Attack
+PASS Enemy_C2 damaged 
+PASS Enemy_C2 dead 
+PASS Enemy_C3 detect/attack shots=1, state=Attack
+PASS Enemy_C3 damaged 
+PASS Enemy_C3 dead 
+PASS Enemy_D1 detect/attack shots=1, state=Attack
+PASS Enemy_D1 damaged 
+PASS Enemy_D1 dead 
+PASS Enemy_D2 detect/attack shots=1, state=Attack
+PASS Enemy_D2 damaged 
+PASS Enemy_D2 dead 
+PASS Ten deaths switch objective 목표: 최종 도착 지점으로 이동
+PASS Physical exit displays STAGE CLEAR 
+PASS Clear once only 
+PASS Clear restart restores ten and progress 
+PASS GAME OVER wins same-frame clear 
+PASS Game over restart restores ten 
+PASS Stage01 seven and HUD 
+PASS Stage01 early goal blocked 
+PASS Stage01 goal unlock 
+PASS Stage01 physical clear 
+PASS Stage01 restart seven 

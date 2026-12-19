@@ -7,10 +7,12 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class StageManager : MonoBehaviour
 {
-    public enum StageState { Fighting, ReachGoal, Cleared, PlayerDead, Restarting }
+    public enum StageState { Fighting, ReachGoal, Cleared, PlayerDead, Restarting, LoadingNextStage }
     public PlayerHealth player;
     public EnemyHealth[] enemies = System.Array.Empty<EnemyHealth>();
     public StageGoalTrigger goal;
+    [Tooltip("Full build scene path. Empty means this is the final stage.")]
+    public string nextStageScenePath = "";
     public UnityEvent allEnemiesDefeated = new UnityEvent();
     public UnityEvent stageCleared = new UnityEvent();
     public StageState State { get; private set; } = StageState.Fighting;
@@ -18,6 +20,8 @@ public sealed class StageManager : MonoBehaviour
     public bool IsCleared => State == StageState.Cleared;
     public bool IsGoalReady => State == StageState.ReachGoal;
     public bool IsPlaying => State == StageState.Fighting || State == StageState.ReachGoal;
+    public bool IsLoading => State == StageState.Restarting || State == StageState.LoadingNextStage;
+    public bool HasNextStage => !string.IsNullOrWhiteSpace(nextStageScenePath);
     public string RestartError { get; private set; }
     readonly HashSet<EnemyHealth> living = new HashSet<EnemyHealth>();
     readonly Dictionary<EnemyHealth, UnityAction> listeners = new Dictionary<EnemyHealth, UnityAction>();
@@ -115,21 +119,40 @@ public sealed class StageManager : MonoBehaviour
             GetComponent<StageHUD>()?.RefreshResult();
             return;
         }
+        LoadStage(scene.buildIndex, StageState.Restarting);
+    }
+    public void LoadNextStage()
+    {
+        // Only a completed stage may advance; synchronous state change locks repeat clicks.
+        if (!isActiveAndEnabled || !IsCleared || !HasNextStage) return;
+        RestartError = null;
+        var index = SceneUtility.GetBuildIndexByScenePath(nextStageScenePath);
+        if (SceneManager.GetActiveScene() != gameObject.scene || index < 0 ||
+            index == gameObject.scene.buildIndex || !Application.CanStreamedLevelBeLoaded(index))
+        {
+            RestartError = "다음 스테이지를 불러올 수 없습니다. 빌드 Scene List를 확인하세요.";
+            GetComponent<StageHUD>()?.RefreshResult();
+            return;
+        }
+        LoadStage(index, StageState.LoadingNextStage);
+    }
+    void LoadStage(int buildIndex, StageState loadingState)
+    {
         var previous = State;
-        State = StageState.Restarting;
+        State = loadingState;
         GetComponent<StageHUD>()?.RefreshResult();
         Time.timeScale = 1;
         try
         {
             // Single load reconstructs authored players, enemies, HUD and baked NavMesh.
-            var operation = SceneManager.LoadSceneAsync(scene.buildIndex, LoadSceneMode.Single);
+            var operation = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
             if (operation == null) throw new System.InvalidOperationException("Scene load did not start.");
         }
         catch (System.Exception exception)
         {
             State = previous;
             RestartError = "스테이지를 불러오지 못했습니다. 다시 시도하세요.";
-            Debug.LogError($"Stage restart failed: {exception.Message}", this);
+            Debug.LogError($"Stage load failed: {exception.Message}", this);
             GetComponent<StageHUD>()?.RefreshResult();
         }
     }

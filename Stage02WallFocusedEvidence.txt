@@ -1,0 +1,12 @@
+PASS Stage01 next button reaches Stage02 
+PASS Floor 150 instances preserved 
+PASS CorridorWall exact visual alignment 
+PASS West exact visual alignment 
+PASS East exact visual alignment 
+PASS North exact visual alignment 
+PASS South exact visual alignment 
+PASS Wall blocks enemy sight and attack 
+PASS Rifle hits wall and cannot damage enemy behind hit=CorridorWall
+PASS Shoulder camera valid 
+PASS Live shoulder boom retracts outside wall: actual=0.6998921 nominal=3.080584 camera=(16.16, 1.96, 6.73)
+PASS Top cursor aim/fire smoke via InputSystem position and Fire API, pitch=-30, hit=Floor
