@@ -951,6 +951,7 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1083,6 +1084,40 @@ MonoBehaviour:
   target: {fileID: 4565171717337694512}
   stats: {fileID: 11400000, guid: cb9b2753b5615c146bd83aa37b08b1c7, type: 2}
   shoulderView: 0
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76df72c27f921254eb4530844f30df7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopViewOcclusion
+  stage: {fileID: 1719838417}
+  structures:
+  - {fileID: 1758197448}
+  - {fileID: 243263560}
+  - {fileID: 1238611180}
+  - {fileID: 404642972}
+  - {fileID: 1931761415}
+  - {fileID: 26326966}
+  - {fileID: 1646810399}
+  - {fileID: 766331413}
+  - {fileID: 1293509555}
+  - {fileID: 1095264254}
+  - {fileID: 1609598723}
+  - {fileID: 999380203}
+  - {fileID: 900897200}
+  - {fileID: 1107722831}
+  - {fileID: 2100078144}
+  alpha: 0.25
+  fadeSeconds: 0.15
+  sampleEveryFrames: 1
+  heights: {x: 1.65, y: 1, z: 0.35}
+  torsoHalfWidth: 0.18
 --- !u!1 &348016018
 GameObject:
   m_ObjectHideFlags: 0
@@ -3779,6 +3814,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageHUD
   manager: {fileID: 1719838417}
   stageTitle: STAGE 01
+  hudFont: {fileID: 11400000, guid: 85cd01a2cd6181245834d8b4024f93ac, type: 2}
 --- !u!114 &1719838417
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -2,12 +2,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using TMPro;
 
-[DisallowMultipleComponent]
+[DefaultExecutionOrder(300), DisallowMultipleComponent]
 public sealed class StageHUD : MonoBehaviour
 {
     public StageManager manager;
     public string stageTitle = "STAGE 01";
+    public TMP_FontAsset hudFont;
     public string ObjectiveText { get; private set; }
     public string CountText { get; private set; }
     public bool ClearVisible => ResultVisible && resultTitle.text == "STAGE CLEAR";
@@ -15,46 +17,31 @@ public sealed class StageHUD : MonoBehaviour
     public bool ResultVisible => resultPanel != null && resultPanel.activeSelf;
     public Button RestartButton { get; private set; }
     public Button NextStageButton { get; private set; }
-    Text objective, count, goalMarker, resultTitle, restartError;
+    Text goalMarker, resultTitle, restartError;
+    TMP_Text objective, count, hpText, ammoText, reloadText;
     GameObject resultPanel;
+    GameObject combatPanel;
     Canvas canvas;
     RectTransform objectivePanel;
-    readonly System.Collections.Generic.HashSet<EnemyHealth> registered = new System.Collections.Generic.HashSet<EnemyHealth>();
     Font font;
-    Text hpText, ammoText;
     Image hpFill;
-    float lastHP = -1, lastMax = -1;
-    int lastAmmo = -1, lastCapacity = -1, lastRemaining = -1, lastTotal = -1;
-    bool lastReload;
-    Text Corner(Transform parent, Vector2 anchor, Vector2 offset, Vector2 size)
-    {
-        var text = MakeText(parent, "", 28, offset, size);
-        text.rectTransform.anchorMin = text.rectTransform.anchorMax = text.rectTransform.pivot = anchor;
-        text.alignment = anchor.x > .5f ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-        return text;
-    }
     void RefreshVitals()
     {
         var player = manager != null ? manager.player : null;
         var weapon = player != null ? player.GetComponent<PlayerWeapon>() : null;
         if (player != null)
         {
-            player.showHud = false;
             var max = Mathf.Max(0, player.maxHealth);
             var hp = Mathf.Clamp(player.CurrentHealth, 0, max);
-            if (hp != lastHP || max != lastMax) {
-                hpText.text = $"HP  {hp:0} / {max:0}";
-                hpFill.rectTransform.anchorMax = new Vector2(max > 0 ? hp / max : 0, 1);
-                lastHP = hp; lastMax = max;
-            }
+            hpText.SetText("HP  {0:0} / {1:0}", hp, max);
+            hpFill.rectTransform.anchorMax = new Vector2(max > 0 ? hp / max : 0, 1);
+            player.showHud = false; // Only the legacy HP label; no other IMGUI is changed.
         } else hpText.text = "HP  —";
         if (weapon != null && weapon.stats != null)
         {
+            ammoText.SetText("{0:0} / {1:0}", weapon.Ammo, weapon.stats.magazineSize);
+            reloadText.text = weapon.IsReloading ? "RELOADING" : "AMMO";
             weapon.showHud = false;
-            if (weapon.Ammo != lastAmmo || weapon.stats.magazineSize != lastCapacity || weapon.IsReloading != lastReload) {
-                ammoText.text = $"{weapon.Ammo:00} / {weapon.stats.magazineSize:00}" + (weapon.IsReloading ? "\nRELOADING" : "");
-                lastAmmo = weapon.Ammo; lastCapacity = weapon.stats.magazineSize; lastReload = weapon.IsReloading;
-            }
         } else ammoText.text = "AMMO  —";
     }
     void Awake()
@@ -66,26 +53,7 @@ public sealed class StageHUD : MonoBehaviour
         canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 30;
         var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight = .5f;
-        var panel = new GameObject("Stage objective panel",typeof(RectTransform),typeof(Image));
-        panel.transform.SetParent(root.transform,false);
-        var rect = panel.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0,1);
-        objectivePanel = rect;
-        rect.anchoredPosition = new Vector2(24,-24); rect.sizeDelta = new Vector2(490,150);
-        var image = panel.GetComponent<Image>(); image.color = new Color(.025f,.04f,.055f,.86f); image.raycastTarget = false;
-        MakeText(panel.transform,stageTitle,22,new Vector2(16,-12),new Vector2(460,30));
-        objective = MakeText(panel.transform,"",22,new Vector2(16,-48),new Vector2(460,64));
-        count = Corner(root.transform, new Vector2(1,1), new Vector2(-24,-24), new Vector2(320,48));
-        hpText = Corner(root.transform, Vector2.zero, new Vector2(24,48), new Vector2(350,48));
-        ammoText = Corner(root.transform, new Vector2(1,0), new Vector2(-24,24), new Vector2(350,90));
-        var bar = new GameObject("HP bar", typeof(RectTransform), typeof(Image));
-        bar.transform.SetParent(root.transform,false);
-        var br = bar.GetComponent<RectTransform>(); br.anchorMin = br.anchorMax = br.pivot = Vector2.zero;
-        br.anchoredPosition = new Vector2(24,24); br.sizeDelta = new Vector2(300,14);
-        bar.GetComponent<Image>().color = new Color(.05f,.08f,.09f,.85f); bar.GetComponent<Image>().raycastTarget = false;
-        var fill = new GameObject("HP fill",typeof(RectTransform),typeof(Image)); fill.transform.SetParent(bar.transform,false);
-        hpFill = fill.GetComponent<Image>(); hpFill.color = new Color(.2f,.85f,.4f); hpFill.raycastTarget = false;
-        hpFill.rectTransform.anchorMin = Vector2.zero; hpFill.rectTransform.anchorMax = Vector2.one;
-        hpFill.rectTransform.offsetMin = hpFill.rectTransform.offsetMax = Vector2.zero;
+        CreateCombatHUD(root.transform);
         goalMarker = MakeText(root.transform,"",22,Vector2.zero,new Vector2(380,82));
         goalMarker.alignment = TextAnchor.MiddleCenter;
         goalMarker.rectTransform.pivot = new Vector2(.5f,.5f);
@@ -98,6 +66,57 @@ public sealed class StageHUD : MonoBehaviour
             var events = new GameObject("Stage EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             events.transform.SetParent(transform, false);
         }
+    }
+    void CreateCombatHUD(Transform parent)
+    {
+        combatPanel = new GameObject("Combat HUD",typeof(RectTransform));
+        var root=combatPanel.GetComponent<RectTransform>(); root.SetParent(parent,false);
+        root.anchorMin=Vector2.zero; root.anchorMax=Vector2.one; root.offsetMin=root.offsetMax=Vector2.zero;
+        var stage=InfoPanel(root,"Stage",new Vector2(0,1),new Vector2(32,-32),new Vector2(276,76));
+        var title=HUDText(stage,"Stage label",stageTitle,30,new Vector2(0,0),new Vector2(244,64));
+        title.alignment=TextAlignmentOptions.Center;
+        objectivePanel=InfoPanel(root,"Objective",new Vector2(.5f,1),new Vector2(0,-32),new Vector2(640,76));
+        objective=HUDText(objectivePanel,"Objective label","",28,Vector2.zero,new Vector2(596,64));
+        objective.alignment=TextAlignmentOptions.Center;
+        var enemies=InfoPanel(root,"Enemies",Vector2.one,new Vector2(-32,-32),new Vector2(310,76));
+        count=HUDText(enemies,"Enemies label","",30,Vector2.zero,new Vector2(274,64));
+        count.alignment=TextAlignmentOptions.Center;
+        var health=InfoPanel(root,"Health",Vector2.zero,new Vector2(32,32),new Vector2(380,122));
+        hpText=HUDText(health,"HP label","",30,new Vector2(0,20),new Vector2(332,48));
+        var bar=new GameObject("HP bar",typeof(RectTransform),typeof(Image));
+        bar.transform.SetParent(health,false); var br=bar.GetComponent<RectTransform>(); Center(br);
+        br.anchoredPosition=new Vector2(0,-26); br.sizeDelta=new Vector2(332,14);
+        bar.GetComponent<Image>().color=new Color(.23f,.24f,.27f); bar.GetComponent<Image>().raycastTarget=false;
+        var fill = new GameObject("HP fill",typeof(RectTransform),typeof(Image)); fill.transform.SetParent(bar.transform,false);
+        hpFill = fill.GetComponent<Image>(); hpFill.color = new Color(.86f,.12f,.17f); hpFill.raycastTarget = false;
+        hpFill.rectTransform.anchorMin = Vector2.zero; hpFill.rectTransform.anchorMax = Vector2.one;
+        hpFill.rectTransform.offsetMin = hpFill.rectTransform.offsetMax = Vector2.zero;
+        var ammo=InfoPanel(root,"Ammunition",new Vector2(1,0),new Vector2(-32,32),new Vector2(310,122));
+        ammoText=HUDText(ammo,"Ammo label","",42,new Vector2(0,14),new Vector2(262,58));
+        ammoText.alignment=TextAlignmentOptions.MidlineRight;
+        reloadText=HUDText(ammo,"Reload label","AMMO",18,new Vector2(0,-32),new Vector2(262,30));
+        reloadText.alignment=TextAlignmentOptions.MidlineRight; reloadText.color=new Color(.8f,.8f,.82f);
+    }
+    RectTransform InfoPanel(Transform parent,string name,Vector2 anchor,Vector2 position,Vector2 size)
+    {
+        var go=new GameObject(name,typeof(RectTransform),typeof(Image)); go.transform.SetParent(parent,false);
+        var rect=go.GetComponent<RectTransform>(); rect.anchorMin=rect.anchorMax=rect.pivot=anchor;
+        rect.anchoredPosition=position;rect.sizeDelta=size;
+        var image=go.GetComponent<Image>();image.color=new Color(.035f,.04f,.05f,.84f);image.raycastTarget=false;
+        var accent=new GameObject("Red accent",typeof(RectTransform),typeof(Image));accent.transform.SetParent(rect,false);
+        var ar=accent.GetComponent<RectTransform>();ar.anchorMin=new Vector2(0,1);ar.anchorMax=Vector2.one;ar.pivot=new Vector2(.5f,1);
+        ar.sizeDelta=new Vector2(0,3);ar.anchoredPosition=Vector2.zero;
+        accent.GetComponent<Image>().color=new Color(.86f,.12f,.17f);accent.GetComponent<Image>().raycastTarget=false;
+        return rect;
+    }
+    TMP_Text HUDText(Transform parent,string name,string value,int size,Vector2 position,Vector2 dimensions)
+    {
+        var go=new GameObject(name,typeof(RectTransform));go.transform.SetParent(parent,false);
+        var text=go.AddComponent<TextMeshProUGUI>();text.font=hudFont;text.text=value;text.fontSize=size;
+        text.color=new Color(.95f,.95f,.96f);text.raycastTarget=false;text.alignment=TextAlignmentOptions.MidlineLeft;
+        text.textWrappingMode=TextWrappingModes.NoWrap;
+        Center(text.rectTransform);text.rectTransform.anchoredPosition=position;text.rectTransform.sizeDelta=dimensions;
+        return text;
     }
     void CreateResultPanel(Transform parent)
     {
@@ -143,6 +162,7 @@ public sealed class StageHUD : MonoBehaviour
         if (manager == null || resultPanel == null) return;
         var visible = !manager.IsPlaying;
         resultPanel.SetActive(visible);
+        combatPanel.SetActive(!visible);
         if (!visible) return;
         if (!manager.IsLoading)
             resultTitle.text = manager.IsCleared ? "STAGE CLEAR" : "GAME OVER";
@@ -165,16 +185,8 @@ public sealed class StageHUD : MonoBehaviour
     void LateUpdate()
     {
         RefreshVitals(); if (manager == null) return;
-        ObjectiveText = manager.State == StageManager.StageState.Fighting ? "목표: 모든 적 처치" :
-            manager.State == StageManager.StageState.PlayerDead ? "플레이어 사망" :
-            manager.IsCleared ? "최종 도착 지점 도달 완료" : "목표: 최종 도착 지점으로 이동";
-        var total = 0;
-        var unique = registered; unique.Clear();
-        foreach (var enemy in manager.enemies) if (enemy != null && unique.Add(enemy)) total++;
-        if (lastRemaining != manager.RemainingEnemies || lastTotal != total) {
-            CountText = $"남은 적  {manager.RemainingEnemies:00} / {total:00}";
-            lastRemaining = manager.RemainingEnemies; lastTotal = total;
-        }
+        ObjectiveText = manager.IsGoalReady ? "탈출 지점으로 이동하라" : "모든 적을 처치하라";
+        CountText = $"ENEMIES {manager.RemainingEnemies:00}";
         objective.text = ObjectiveText; count.text = CountText;
         RefreshResult();
         var showGoal = manager.IsGoalReady && manager.goal != null && manager.player != null;
