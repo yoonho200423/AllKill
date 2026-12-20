@@ -58,7 +58,7 @@ public sealed class EnemyWeaponAudio : MonoBehaviour
         if (shotSource == null || shotClip == null) return;
         Configure();
         shotSource.transform.position = ai.LastShotOrigin;
-        shotSource.PlayOneShot(shotClip, mixGain);
+        GameSoundSettings.Register(shotSource);shotSource.PlayOneShot(shotClip, mixGain);
         ShotPlays++; LastShotFrame = Time.frameCount;
     }
     void LateUpdate() { if (!CanPlay && (!finishingShot || health.IsDead)) Stop(); }

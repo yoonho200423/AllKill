@@ -90,6 +90,7 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
         if (stats == null || !controller.enabled) return;
         var dt = Time.deltaTime;
         var input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);

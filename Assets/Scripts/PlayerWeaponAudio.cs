@@ -68,7 +68,7 @@ public sealed class PlayerWeaponAudio : MonoBehaviour
         if (!CanPlay || shotSource == null || shotClip == null) return;
         shotSource.volume = shotVolume;
         // OneShot voices overlap: a 1.5s tail is not restarted by the next 0.2s shot.
-        shotSource.PlayOneShot(shotClip, mixGain);
+        GameSoundSettings.Register(shotSource);shotSource.PlayOneShot(shotClip, mixGain);
         ShotPlays++; LastShotFrame = Time.frameCount;
     }
     void OnReload()
@@ -98,7 +98,7 @@ public sealed class PlayerWeaponAudio : MonoBehaviour
             var clip = reloadCues[index].clip;
             if (clip == null || reloadSource == null) continue;
             reloadSource.volume = reloadVolume;
-            reloadSource.PlayOneShot(clip, mixGain);
+            GameSoundSettings.Register(reloadSource);reloadSource.PlayOneShot(clip, mixGain);
             LastCueIndex = index; LastCueProgress = progress; ReloadCuePlays++;
         }
     }

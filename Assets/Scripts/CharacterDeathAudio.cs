@@ -34,7 +34,7 @@ public sealed class CharacterDeathAudio : MonoBehaviour
     {
         if(handled||!(player!=null?player.IsDead:enemy!=null&&enemy.IsDead))return;
         handled=true;DeathFrame=Time.frameCount;DeathTime=Time.timeAsDouble;
-        if(voiceSource!=null&&voiceClip!=null){Configure(voiceSource,voiceVolume,spatialVoice);voiceSource.PlayOneShot(voiceClip);VoicePlays++;}
+        if(voiceSource!=null&&voiceClip!=null){Configure(voiceSource,voiceVolume,spatialVoice);GameSoundSettings.Register(voiceSource);voiceSource.PlayOneShot(voiceClip);VoicePlays++;}
         pendingContact=enemy!=null&&deathAnimation!=null&&bodyImpactSource!=null&&bodyImpactClip!=null&&contactTimingClip!=null;
         if(!pendingContact)return;
         // Same ground selection as existing death presentation; this never decides bullet damage.
@@ -53,6 +53,6 @@ public sealed class CharacterDeathAudio : MonoBehaviour
         Vector3 position=bodyContactBone!=null?bodyContactBone.position:transform.position;position.y=groundY;
         LastBodyContact=position;BodyImpactFrame=Time.frameCount;BodyImpactTime=Time.timeAsDouble;
         Configure(bodyImpactSource,bodyImpactVolume,true);bodyImpactSource.transform.position=position;
-        bodyContact.Invoke();bodyImpactSource.PlayOneShot(bodyImpactClip);BodyImpactPlays++;
+        bodyContact.Invoke();GameSoundSettings.Register(bodyImpactSource);bodyImpactSource.PlayOneShot(bodyImpactClip);BodyImpactPlays++;
     }
 }

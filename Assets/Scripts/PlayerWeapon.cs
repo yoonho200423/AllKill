@@ -81,6 +81,7 @@ public sealed class PlayerWeapon : MonoBehaviour
     }
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
         held = pressed = false;
         if (!EnsureReady()) { ClearIntent(); return; }
         var now = Time.timeAsDouble;

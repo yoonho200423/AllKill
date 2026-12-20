@@ -29,7 +29,7 @@ public sealed class StageManager : MonoBehaviour
     Coroutine completion;
 
     // Start runs after all active EnemyHealth.Awake calls initialize health.
-    void Start() { initialized = true; Subscribe(); }
+    void Start() { if (GetComponent<PauseMenu>() == null) gameObject.AddComponent<PauseMenu>(); initialized = true; Subscribe(); }
     void OnEnable() { if (initialized) Subscribe(); }
     void Subscribe()
     {
@@ -109,7 +109,7 @@ public sealed class StageManager : MonoBehaviour
     }
     public void RestartStage()
     {
-        if (State != StageState.PlayerDead && State != StageState.Cleared) return;
+        if (!IsPlaying && State != StageState.PlayerDead && State != StageState.Cleared) return;
         var scene = SceneManager.GetActiveScene();
         RestartError = null;
         if (!scene.IsValid() || !scene.isLoaded || scene != gameObject.scene ||

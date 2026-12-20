@@ -67,7 +67,7 @@ public sealed class ImpactAudioPool : MonoBehaviour
         source.spatialBlend = twoDimensional ? 0 : 1;
         source.minDistance = Mathf.Max(.01f, minDistance); source.maxDistance = Mathf.Max(source.minDistance + .01f, maxDistance);
         source.volume = Mathf.Clamp01(volume);
-        source.PlayOneShot(clip, gainOverride.HasValue ? Mathf.Clamp(gainOverride.Value, 0, 4) : Mathf.Clamp01(mixGain));
+        GameSoundSettings.Register(source);source.PlayOneShot(clip, gainOverride.HasValue ? Mathf.Clamp(gainOverride.Value, 0, 4) : Mathf.Clamp01(mixGain));
         until[slot] = now + clip.length;
         LastSource = source; Requests++; PeakVoices = Mathf.Max(PeakVoices, Mathf.Min(active + 1, voices.Length));
         return true;

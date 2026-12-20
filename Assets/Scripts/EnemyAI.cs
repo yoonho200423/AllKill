@@ -101,6 +101,7 @@ public sealed class EnemyAI : MonoBehaviour
     }
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
         if (tracer != null && Time.time >= tracerEnd) tracer.enabled = false;
         if (health.IsDead) { Die(); return; }
         if (Stats == null) { StopMoving(); return; }
@@ -165,7 +166,7 @@ public sealed class EnemyAI : MonoBehaviour
     }
     internal void ResolvePendingShot()
     {
-        bool due = pendingShotFrame == Time.frameCount;
+        bool due = !PauseMenu.IsPaused && pendingShotFrame == Time.frameCount;
         pendingShotFrame = -1;
         if (!due || !isActiveAndEnabled || health.IsDead || Stats == null || State != AIState.Attack ||
             Target == null || Target.IsDead || !Target.isActiveAndEnabled ||

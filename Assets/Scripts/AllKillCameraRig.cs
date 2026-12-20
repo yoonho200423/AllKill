@@ -74,8 +74,10 @@ public sealed class AllKillCameraRig : MonoBehaviour
         attackAction?.Enable();
     }
 
+    public void RestoreAfterPause(bool released) { cursorReleased = released; resumeNeedsRelease = true; ApplyCursor(); }
     private void Update()
     {
+        if (PauseMenu.IsPaused || PauseMenu.ResumeFrame == Time.frameCount) return;
         BindHealth();
         if (IsGameOver || resultBlocked) { OnPlayerDied(); return; }
         if (!Application.isFocused || Time.timeScale <= 0 || (releaseCursorAction != null && releaseCursorAction.WasPressedThisFrame()))
@@ -151,6 +153,7 @@ public sealed class AllKillCameraRig : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (PauseMenu.IsPaused) return;
         if (target == null || !EnsureInitialized()) return;
         if (GameplayInputAllowed && toggleViewAction != null && toggleViewAction.WasPressedThisFrame())
         {

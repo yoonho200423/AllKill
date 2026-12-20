@@ -64,7 +64,7 @@ public sealed class CharacterFootstepAudio : MonoBehaviour
             if(travel<minimumStepTravel||Time.timeAsDouble<nextStep)continue;
             int index=clipIndex;clipIndex=(clipIndex+1)%clips.Length;
             if(clips[index]==null)continue;
-            source.volume=volume;source.PlayOneShot(clips[index]);
+            source.volume=volume;GameSoundSettings.Register(source);source.PlayOneShot(clips[index]);
             travel=0;nextStep=Time.timeAsDouble+minimumInterval;StepCount++;LastFoot=i;LastClipIndex=index;
             LastStepFrame=Time.frameCount;LastStepTime=Time.timeAsDouble;LastContactHeight=h-low[i];
         }
